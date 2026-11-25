@@ -5,7 +5,8 @@ The app hasn't been built yet.
 ## Done
 
 - Plan: `docs/intent.md` updated with the answers from the interview (deleting, required links, close dates, stage probabilities, timelines, follow-ups, Won and Lost columns, sample data, setup, fonts, dates, browsers, data volume, accessibility).
+- Design, part 1: `docs/spec.md` written, with the requirements, the design and 13 concerns at the top. All 13 concerns agreed. `docs/intent.md` now says a deal's stage changes also show on its main contact's timeline.
 
 ## Next
 
-- Design: `docs/spec.md` and three mockups in `docs/mockups/`.
+- Design, part 2: three mockups in `docs/mockups/`, and choose one.
