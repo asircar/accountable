@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design for the MVP. It follows the stack in `docs/TECH_STACK.md` and the brand in `docs/BRAND.md`. The intent says what and why. This file says exactly how the app behaves and how it's built. The three mockups in `docs/mockups/` will settle the layout of each screen, within the rules below.
+This spec turns `docs/intent.md` into requirements and a design for the MVP. It follows the stack in `docs/TECH_STACK.md` and the brand in `docs/BRAND.md`. The intent says what and why. This file says exactly how the app behaves and how it's built. The chosen design is mockup 2, Midnight frame: `docs/mockups/2-midnight-frame.html` and its two screenshots. The dashboard and the pipeline follow it, and every other screen follows its style, within the rules below.
 
 Requirements have IDs (such as `DEAL-4`) so that `docs/plan.md` and the tests can refer to them.
 
@@ -9,7 +9,7 @@ Requirements have IDs (such as `DEAL-4`) so that `docs/plan.md` and the tests ca
 Each concern says what this spec does about it. All 13 were agreed on Nov 25, 2026.
 
 1. **Two brand colour pairs fail WCAG AA for normal-size text.** The intent requires AA, and AA needs 4.5:1 for normal text. White on Cerulean is 3.96:1 and white on Raspberry is 3.62:1. Midnight on Raspberry is 3.34:1. As text on white, Cerulean is 3.96:1 and Raspberry is 3.62:1. Sea Green (1.89:1), Marigold (1.62:1) and Coral (2.35:1) are far too light for text on white. The brand already says to darken Sea Green and Marigold for text. **This spec does the same for all five:** the brand colours are used as they are for fills, dots, chart marks and large text, and a darker shade of each is used for small text and for buttons with white text (section 2.7). Every darker shade reaches at least 4.8:1 on white and on the page background.
-2. **There are six stages and five brand colours.** The brand gives pipeline stages as its example of the colour order. **Default:** the four open stages follow that order (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean). Won is Midnight and Lost is Sea Mist. Raspberry is kept for things that need attention (late deals and overdue follow-ups), so it only ever means one thing. The mockups will show whether this works.
+2. **There are six stages and five brand colours.** The brand gives pipeline stages as its example of the colour order. **Default:** the four open stages follow that order (New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean). Won is Midnight and Lost is Sea Mist. Raspberry is kept for things that need attention (late deals and overdue follow-ups), so it only ever means one thing. A palette check found Qualified (Marigold) and Proposal (Coral) close in colour (ΔE 14.5, where 15 is the usual minimum). On Nov 25, 2026 these colours were kept as they are, since every stage also shows its name.
 3. **A deal's main contact can move to another organization.** The intent says a deal's main contact must work at the deal's organization, but a contact's organization can be changed after the deal is saved. **Default:** the link is kept. The deal page says "Main contact no longer works at this organization", and saving a change to the deal asks for a main contact who works there, or none. The same applies when a deal's organization is changed in its form: the main contact field is cleared unless they work at the new organization.
 4. **A deal's activities follow its current main contact.** The intent says an activity logged on a deal appears in the main contact's timeline. **Default:** this is worked out when a timeline is shown, so if the main contact changes, the deal's whole history moves to the new contact's timeline. The deal's stage-change entries go there too, labelled with the deal's name, because they are part of the deal's timeline.
 5. **"How much value reaches each stage" needs a definition.** Deals can skip stages, and lost deals drop out at different points. **Default:** each deal records the furthest stage it has reached. For deals created in the last 12 months, the funnel shows the total value of the deals that reached each stage or a later one, ending with Won. A lost deal counts up to the furthest open stage it reached before it was lost.
@@ -79,7 +79,7 @@ Each concern says what this spec does about it. All 13 were agreed on Nov 25, 20
 
 **Deleting**
 
-- **DEL-1** Every delete asks first. The question says what will happen to the linked records, with counts, and that it can't be undone. For example: "Delete Northwind Logistics? Its 4 contacts will have no organization, and its 3 deals will show No organization. This can't be undone."
+- **DEL-1** Every delete asks first. The question says what will happen to the linked records, with counts, and that it can't be undone. For example: "Delete Northgate Logistics? Its 4 contacts will have no organization, and its 3 deals will show No organization. This can't be undone."
 - **DEL-2** Deleting an organization keeps its contacts and deals. The contacts are left with no organization, and the deals show "No organization".
 - **DEL-3** Deleting a contact deletes the activities logged on them. The deals they were the main contact for are kept, with no main contact.
 - **DEL-4** Deleting a deal deletes its activities, including its stage changes.
@@ -134,7 +134,7 @@ The landing page, at `/`.
 - **PIPE-5** The board shows the total value and expected revenue of all open deals. Each column shows its count and total value, and each open column shows its expected revenue too. All of them change as soon as a card is dropped, before the server replies.
 - **PIPE-6** Each column has a button to add a deal at that stage. The new deal goes to the top of the column.
 - **PIPE-7** If a move can't be saved, the card goes back where it was and the app says so.
-- **PIPE-8** When a card is dropped in Won and its main contact becomes a customer, a short message says so: "Northwind renewal won. Dana Ortiz is now a customer."
+- **PIPE-8** When a card is dropped in Won and its main contact becomes a customer, a short message says so: "Northgate renewal won. Dana Ortiz is now a customer."
 
 ### 1.9 Sample data
 
@@ -330,7 +330,9 @@ The brand guidelines come first. Where they leave something open, this section d
 | `--coral` | `#F78C6B` | Proposal stage, chart marks |
 | `--cerulean` | `#118AB2` | Negotiation stage, chart marks, focus ring |
 | `--raspberry` | `#EF476F` | late and overdue marks, large figures only |
-| `--sea-mist` | `#CDD8DB` | Lost stage, chart gridlines, disabled controls |
+| `--sea-mist` | `#CDD8DB` | Lost stage, chart gridlines, disabled controls, text on the Midnight sidebar (8.3:1) |
+| `--ink-on-dark-muted` | `#9DB3B9` | secondary text on Midnight (5.6:1) |
+| `--well` | `#F3F6F7` | cards inside white column panels, every other row, hover |
 | `--sea-green-text` | `#037A5B` | Sea Green as small text (5.3:1) |
 | `--marigold-text` | `#8A5A00` | Marigold as small text (5.9:1) |
 | `--coral-text` | `#B4471F` | Coral as small text (5.4:1) |
@@ -343,28 +345,28 @@ Each brand colour also has a tint, 20% of the colour on white, for badges and hi
 
 **Contact statuses:** Lead, Qualified and Customer badges are pill-shaped with a tint and Midnight text: Lead on the Cerulean tint, Qualified on the Marigold tint, Customer on the Sea Green tint. Stage badges have the dot and no tint, so they look different (concern 11).
 
-**Type:** Instrument Sans for everything, at 14px for tables and forms, 16px for body text, and 20, 24 and 32px for headings, in weights 400, 500 and 600. Instrument Serif only for accents, such as the dashboard's greeting line. JetBrains Mono for money, counts, percentages and dates in tables and cards, with tabular figures so columns of numbers line up.
+**Type:** Instrument Sans for everything, at 14px for tables and forms, 16px for body text, and 20, 24 and 32px for headings, in weights 400, 500 and 600. Instrument Serif only for accents; the chosen design doesn't use it. The dashboard's headline figures are Instrument Sans in weight 600, with this month's revenue at 56px. JetBrains Mono for money, counts, percentages and dates everywhere else (tables, cards, charts, the board's totals), with tabular figures so columns of numbers line up.
 
-**Surfaces:** white panels with 12px rounded corners, cards with 10px, and no outlines. A very soft shadow may lift cards on the pipeline and dialogs. No borders on one edge of anything, and no line across the top of the page. Table rows are separated by a faint stripe on every other row and a tint on hover, not by lines. Gradients: at most one, a soft fill under the revenue line.
+**Surfaces:** white panels with 14px rounded corners, cards with 10px, and no outlines. On the pipeline each column is a white panel, and its cards are `--well` until hovered, when they turn white with a soft shadow. Dialogs have a soft shadow too. No borders on one edge of anything, and no line across the top of the page. Table rows are separated by a faint stripe on every other row and a tint on hover, not by lines. No gradients: the area under the revenue line is a flat 6% Midnight.
 
-**Layout:** a fixed sidebar on the left with the name Accountable and the five sections, and the current section highlighted with a Sea Green tint. Each page has its title and main buttons at the top, on the page background, then its panels. The content is at most 1440px wide and centred on wider screens. Spacing uses steps of 4px (4, 8, 12, 16, 24, 32).
+**Layout:** a fixed Midnight sidebar on the left, the full height of the window, with the name Accountable in white beside a Sea Green mark, and the five sections in Sea Mist. The current section is a solid Sea Green block with Midnight text. Each page has its title and main buttons at the top, on the page background, then its panels. The content is at most 1440px wide and centred on wider screens. Spacing uses steps of 4px (4, 8, 12, 16, 24, 32).
 
-**Buttons:** the main action is Sea Green with Midnight text. Other buttons are white with Midnight text. Delete is `--raspberry-text` with white text. Every control shows a 2px Cerulean focus ring with a small gap when reached by keyboard.
+**Buttons:** fully rounded. The main action is Sea Green with Midnight text. Other buttons are white with Midnight text. Delete is `--raspberry-text` with white text. Every control shows a 2px Cerulean focus ring with a small gap when reached by keyboard.
 
-**Charts:** brand colours for marks, `--ink-muted` for axis labels in JetBrains Mono, Sea Mist gridlines, and tooltips that show the full figure with its currency.
+**Charts:** charts of won deals use the Won colour, Midnight, with the current month in Sea Green. Charts by stage use the stage colours. Otherwise brand colours for marks, `--ink-muted` for axis labels in JetBrains Mono, Sea Mist gridlines, and tooltips that show the full figure with its currency.
 
 **Copy:** buttons say what they do ("Add deal", "Save", "Delete", "Log activity"). Empty states say what's missing ("No follow-ups due in the next 7 days."). No exclamation marks anywhere.
 
 ### 2.8 Screens
 
-The mockups decide the exact arrangement. Each screen needs at least this:
+Mockup 2 shows the dashboard and the pipeline. The other screens follow its style. Each screen needs at least this:
 
-- **Dashboard:** the four headline figures in a row; the revenue line chart and the deals-won bar chart; the open pipeline by stage and the funnel; then follow-ups and recent activity side by side. Every figure links to the screen it comes from where that makes sense, such as open pipeline to the board.
+- **Dashboard:** a first panel with this month's revenue as the large figure, the other three headline figures under it, and the revenue line chart beside them; the open pipeline as one bar split by stage, with each stage's value, share, count and expected revenue under it; the deals-won bar chart and the funnel side by side; then follow-ups, grouped into Overdue, Today and Next 7 days, beside recent activity grouped by day. Every figure links to the screen it comes from where that makes sense, such as open pipeline to the board.
 - **Organizations, Contacts, Deals:** page title with the add button; one panel with the search box (and the status filter on Contacts), the table, and paging under it.
 - **Organization page:** name, industry and website at the top with Edit and Delete; a panel of details and notes; open pipeline and won revenue; tables of contacts and deals, each with its own add button.
 - **Contact page:** name with status badge, job title and organization at the top with Edit and Delete; a panel with email (a `mailto:` link), phone and organization; their deals; their timeline with the log-activity form at the top.
 - **Deal page:** name with stage badge at the top with Edit and Delete; value, probability, expected revenue and close date as figures; organization and main contact as links; the warning from concern 3 when it applies; the timeline with the log-activity form.
-- **Pipeline:** the board's total value and expected revenue at the top; six columns side by side, scrolling sideways if they don't fit, each with its dot, name, count, totals and add button; each column scrolls on its own when it's long.
+- **Pipeline:** a Midnight band at the top with the board's total value, expected revenue, open deals and late deals, and a line on how to move cards; six white column panels side by side, scrolling sideways if they don't fit, each with its dot, name, count, totals and add button; each column scrolls on its own when it's long. Cards show the deal's name, organization, value, probability with a thin meter in the stage colour, close date and the main contact's initials. While a card is dragged it lifts and tilts slightly, its old place fades, and a Sea Green tint shows where it will land.
 - **Timeline entries:** an icon for the type, the description, the date and time, "On deal: …" on a contact's timeline when it comes from a deal, and the follow-up date with a done checkbox when there is one. Overdue follow-ups are marked "Overdue" in `--raspberry-text`. Logged entries have Edit and Delete in a small menu.
 
 ### 2.9 Keyboard and accessibility
@@ -373,7 +375,7 @@ The mockups decide the exact arrangement. Each screen needs at least this:
 - Every action can be reached with Tab and shows a focus ring. Nothing depends on hovering.
 - Dialogs keep focus inside them, close with Escape and return focus to where it was.
 - Sortable headings are buttons and say which way they're sorted.
-- Pipeline moves work as in PIPE-4, with dnd-kit's keyboard sensor and spoken messages such as "Picked up Northwind renewal. Proposal, position 3 of 12."
+- Pipeline moves work as in PIPE-4, with dnd-kit's keyboard sensor and spoken messages such as "Picked up Northgate renewal. Proposal, position 3 of 12."
 - Charts can be read with the keyboard through Recharts' accessible charts, and the headline figures are plain text.
 - Colour is never the only sign: late deals and overdue follow-ups have the word as well as the colour.
 

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 2: Midnight frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F0F4F5;
+    --panel: #FFFFFF;
+    --ink: #073B4C;
+    --ink-muted: #4A6B76;
+    --ink-on-dark: #CDD8DB;
+    --ink-on-dark-muted: #9DB3B9;
+    --sea-green: #06D6A0;
+    --marigold: #FFC145;
+    --coral: #F78C6B;
+    --cerulean: #118AB2;
+    --raspberry: #EF476F;
+    --sea-mist: #CDD8DB;
+    --sea-green-text: #037A5B;
+    --cerulean-text: #0B6E8F;
+    --raspberry-text: #C42350;
+    --sea-green-tint: #CDF7EC;
+    --marigold-tint: #FFF3DA;
+    --raspberry-tint: #FCDAE2;
+    --well: #F3F6F7;
+    --grid: #E3EAEC;
+    --sans: 'Instrument Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+  a { color: var(--cerulean-text); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3, p { margin: 0; }
+  .muted { color: var(--ink-muted); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .icon { flex: none; }
+
+  .app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+
+  /* Sidebar: Midnight, full height */
+  .sidebar { background: var(--ink); color: var(--ink-on-dark); }
+  .sidebar-inner { position: sticky; top: 0; height: 100vh; padding: 24px 14px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 28px; font-weight: 600; font-size: 18px; color: #fff; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--sea-green); color: var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--ink-on-dark); font-weight: 500; }
+  nav a:hover { background: rgba(205, 216, 219, 0.1); text-decoration: none; }
+  nav a.active { background: var(--sea-green); color: var(--ink); font-weight: 600; }
+  .sidebar-foot { margin-top: auto; padding: 12px; font-size: 13px; color: var(--ink-on-dark-muted); }
+
+  main { padding: 32px 36px 48px; min-width: 0; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .page-head h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .page-head p { margin-top: 6px; }
+  .actions { display: flex; gap: 10px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--panel); color: var(--ink); cursor: pointer; }
+  .btn:hover { background: var(--well); }
+  .btn.primary { background: var(--sea-green); }
+
+  .panel { background: var(--panel); border-radius: 14px; padding: 22px 24px; min-width: 0; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .panel-head h2 { font-size: 16px; font-weight: 600; }
+  .panel-head .sub { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+  .grid { display: grid; gap: 18px; margin-bottom: 18px; }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Hero: this month's revenue beside the 12-month line */
+  .hero { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; }
+  .hero-label { font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+  .hero-value { font-size: 56px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin: 10px 0 10px; }
+  .hero-delta { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .hero-delta .icon { color: var(--sea-green-text); }
+  .figures { margin-top: 28px; display: flex; flex-direction: column; gap: 4px; }
+  .figure { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; }
+  .figure:nth-child(odd) { background: var(--well); }
+  .figure .label { font-size: 14px; color: var(--ink-muted); }
+  .figure .value { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .figure .value small { font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-left: 6px; }
+
+  .chart { position: relative; }
+  .chart svg { display: block; overflow: visible; }
+  .axis { font-family: var(--mono); font-size: 11px; fill: var(--ink-muted); }
+  .end-label { font-family: var(--mono); font-size: 12px; font-weight: 600; fill: var(--ink); }
+
+  /* Open pipeline: one bar split by stage */
+  .split { display: flex; gap: 3px; height: 20px; }
+  .split div { border-radius: 4px; }
+  .split-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .split-legend .name { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .split-legend .name small { font-weight: 500; color: var(--ink-muted); font-size: 13px; }
+  .split-legend .value { font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; margin-top: 6px; }
+  .split-legend .sub { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
+
+  /* Funnel */
+  .funnel-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; }
+  .funnel-labels { display: flex; flex-direction: column; }
+  .funnel-label { height: 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+  .funnel-label .name { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .funnel-label .val { font-family: var(--mono); font-size: 13px; font-weight: 600; text-align: right; }
+  .funnel-label .val small { display: block; font-weight: 400; color: var(--ink-muted); font-size: 11.5px; }
+  .conv { font-family: var(--mono); font-size: 11.5px; fill: var(--ink); font-weight: 600; }
+
+  /* This week */
+  .group-title { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; display: flex; gap: 8px; align-items: center; }
+  .group-title:first-child { margin-top: 0; }
+  .group-title.overdue { color: var(--raspberry-text); }
+  .fu { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; }
+  .fu:hover { background: var(--well); }
+  .fu.overdue { background: #FEF1F4; }
+  .check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #7D959C; background: var(--panel); padding: 0; cursor: pointer; }
+  .fu-text { font-size: 14px; font-weight: 500; }
+  .fu-on { font-size: 13px; color: var(--ink-muted); }
+  .fu-due { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  .fu.overdue .fu-due { color: var(--raspberry-text); font-weight: 600; }
+
+  .day { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 16px 0 6px; }
+  .day:first-child { margin-top: 0; }
+  .act { display: grid; grid-template-columns: 64px 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; }
+  .act-time { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); padding-top: 5px; }
+  .act-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--well); }
+  .act-title { font-size: 14px; }
+  .act-title b { font-weight: 600; }
+  .act-text { font-size: 13px; color: var(--ink-muted); }
+  .stage-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; background: var(--well); border-radius: 999px; padding: 1px 8px 1px 7px; }
+  .stage-chip .dot { width: 8px; height: 8px; }
+
+  /* Pipeline */
+  .pipeline-main { height: 100vh; display: flex; flex-direction: column; padding: 28px 24px 20px; }
+  .band { background: var(--ink); color: #fff; border-radius: 14px; padding: 16px 22px; display: flex; align-items: center; gap: 40px; margin-bottom: 16px; }
+  .band .label { font-size: 13px; color: var(--ink-on-dark-muted); }
+  .band .value { font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+  .band .late { color: #FF9DB2; }
+  .band .hint { margin-left: auto; font-size: 13px; color: var(--ink-on-dark-muted); max-width: 300px; text-align: right; }
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; position: relative; }
+  .column { background: var(--panel); border-radius: 14px; display: flex; flex-direction: column; min-height: 0; padding: 14px 10px 0; }
+  .col-head { padding: 0 4px 12px; }
+  .col-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+  .count { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--ink-muted); }
+  .add { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--well); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .col-figs { font-family: var(--mono); margin-top: 8px; }
+  .col-figs b { display: block; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+  .col-figs span { font-size: 11.5px; color: var(--ink-muted); }
+  .cards { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; scrollbar-width: thin; }
+  .card { background: var(--well); border-radius: 10px; padding: 11px 11px 10px; cursor: grab; }
+  .card:hover { background: #fff; box-shadow: 0 4px 14px rgba(7, 59, 76, 0.12); }
+  .card-name { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+  .card-org { font-size: 12px; color: var(--ink-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-row { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; font-family: var(--mono); }
+  .card-value { font-size: 13px; font-weight: 600; }
+  .card-prob { font-size: 11.5px; color: var(--ink-muted); }
+  .meter { height: 4px; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 2px; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; }
+  .card-date { font-family: var(--mono); font-size: 11.5px; color: var(--ink-muted); }
+  .card.is-late .card-date { color: var(--raspberry-text); font-weight: 600; }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; background: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; color: var(--ink); }
+  .card:hover .avatar { background: var(--well); }
+  .pill { font-size: 11px; font-weight: 600; height: 18px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center; }
+  .pill.late { background: var(--raspberry-text); color: #fff; }
+  .closed .card-value { color: var(--ink-muted); }
+  .slot { border-radius: 10px; background: var(--sea-green-tint); height: 118px; flex: none; }
+  .card.ghost { opacity: 0.35; }
+  .card.dragging { position: absolute; z-index: 5; background: #fff; box-shadow: 0 18px 40px rgba(7, 59, 76, 0.28); transform: rotate(2.5deg); cursor: grabbing; }
+
+  .tip { position: fixed; z-index: 10; pointer-events: none; opacity: 0; transition: opacity 0.1s; background: var(--ink); color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(7, 59, 76, 0.25); }
+  .tip b { font-family: var(--mono); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar"><div class="sidebar-inner">
+    <div class="brand"><span class="brand-mark">A</span>Accountable</div>
+    <nav aria-label="Sections" id="nav"></nav>
+    <div class="sidebar-foot">Mockup 2: Midnight frame</div>
+  </div></aside>
+
+  <main id="dashboard" class="screen">
+    <header class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="muted">Wednesday, Nov 25, 2026</p>
+      </div>
+      <div class="actions" id="dash-actions"></div>
+    </header>
+
+    <section class="panel hero grid">
+      <div>
+        <div class="hero-label">Revenue won this month</div>
+        <div class="hero-value" id="hero-value"></div>
+        <div class="hero-delta" id="hero-delta"></div>
+        <div class="figures" id="figures"></div>
+      </div>
+      <div>
+        <div class="panel-head" style="margin-bottom:8px">
+          <div><h2>Revenue won each month</h2><p class="sub">Last 12 months, by close date</p></div>
+        </div>
+        <div class="chart" id="revenue-chart"></div>
+      </div>
+    </section>
+
+    <section class="panel grid">
+      <div class="panel-head">
+        <div><h2>Open pipeline</h2><p class="sub">Share of the open pipeline's value at each stage</p></div>
+        <a href="#pipeline" style="font-size:14px">Open the board</a>
+      </div>
+      <div class="split" id="split" role="img"></div>
+      <div class="split-legend" id="split-legend"></div>
+    </section>
+
+    <section class="grid cols-2">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Deals won each month</h2><p class="sub">Last 12 months</p></div></div>
+        <div class="chart" id="won-chart"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Sales funnel</h2><p class="sub">Value that reached each stage, deals created in the last 12 months</p></div></div>
+        <div class="funnel-wrap"><div class="funnel-labels" id="funnel-labels"></div><div class="chart" id="funnel"></div></div>
+      </div>
+    </section>
+
+    <section class="grid cols-2">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Follow-ups this week</h2><p class="sub">Overdue or due in the next 7 days</p></div></div>
+        <div id="follow-ups"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Recent activity</h2><p class="sub">Calls, emails, notes and stage changes</p></div></div>
+        <div id="activity"></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="pipeline" class="screen pipeline-main" hidden>
+    <header class="page-head" style="margin-bottom:16px">
+      <div><h1>Pipeline</h1></div>
+      <div class="actions" id="board-actions"></div>
+    </header>
+    <div class="band" id="band"></div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script src="mockup-data.js"></script>
+<script>
+  document.getElementById('nav').innerHTML = navLinks();
+  document.getElementById('dash-actions').innerHTML = `<button class="btn">${icon('note', 16)}Log activity</button><button class="btn primary">${icon('plus', 16)}Add deal</button>`;
+  document.getElementById('board-actions').innerHTML = `<button class="btn primary">${icon('plus', 16)}Add deal</button>`;
+
+  function renderDashboard() {
+    const board = boardTotals();
+    const change = Math.round(((THIS_MONTH.revenue - LAST_MONTH.revenue) / LAST_MONTH.revenue) * 100);
+    document.getElementById('hero-value').textContent = money(THIS_MONTH.revenue);
+    document.getElementById('hero-delta').innerHTML = `${icon('up', 16)}<span><b>${change}%</b> on October's ${money(LAST_MONTH.revenue)}</span>`;
+    document.getElementById('figures').innerHTML = [
+      ['Deals won this month', `${THIS_MONTH.won}<small>${LAST_MONTH.won} in October</small>`],
+      ['Open pipeline', `${money(board.value)}<small>${board.count} deals</small>`],
+      ['Expected revenue', `${money(Math.round(board.expected))}`],
+    ].map(([l, v]) => `<div class="figure"><span class="label">${l}</span><span class="value">${v}</span></div>`).join('');
+
+    revenueChart(document.getElementById('revenue-chart'));
+    split();
+    wonChart(document.getElementById('won-chart'));
+    funnel();
+    followUps();
+    activity();
+  }
+
+  function monthAxis(g, x, y, i) {
+    const m = MONTHS[i];
+    svg('text', { x, y, 'text-anchor': 'middle', class: 'axis' }, g).textContent = m.label;
+    if (m.label === 'Jan' || i === 0) svg('text', { x, y: y + 14, 'text-anchor': 'middle', class: 'axis' }, g).textContent = m.year;
+  }
+
+  function revenueChart(el) {
+    const W = el.clientWidth, H = 290, m = { l: 52, r: 64, t: 14, b: 38 };
+    const s = svg('svg', { width: W, height: H, role: 'img', 'aria-label': 'Line chart of revenue won each month' });
+    const { max, step } = niceMax(Math.max(...MONTHS.map((d) => d.revenue)), 6);
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const x = (i) => m.l + (pw * i) / (MONTHS.length - 1);
+    const y = (v) => m.t + ph - (ph * v) / max;
+    for (let v = 0; v <= max; v += step) {
+      svg('line', { x1: m.l, x2: W - m.r + 24, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, s);
+      svg('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, s).textContent = moneyShort(v);
+    }
+    const pts = MONTHS.map((d, i) => [x(i), y(d.revenue)]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join('');
+    svg('path', { d: line + `L${x(MONTHS.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: '#073B4C', 'fill-opacity': 0.06 }, s);
+    svg('path', { d: line, fill: 'none', stroke: '#073B4C', 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+    pts.forEach((p, i) => svg('circle', { cx: p[0], cy: p[1], r: i === pts.length - 1 ? 5.5 : 4, fill: i === pts.length - 1 ? '#06D6A0' : '#073B4C', stroke: '#fff', 'stroke-width': 2 }, s));
+    const g = svg('g', {}, s);
+    MONTHS.forEach((d, i) => monthAxis(g, x(i), H - m.b + 20, i));
+    const best = MONTHS.reduce((b, d, i) => (d.revenue > MONTHS[b].revenue ? i : b), 0);
+    svg('text', { x: pts[best][0], y: pts[best][1] - 12, 'text-anchor': 'middle', class: 'end-label' }, s).textContent = moneyShort(MONTHS[best].revenue);
+    const last = pts[pts.length - 1];
+    svg('text', { x: last[0] + 12, y: last[1] + 4, class: 'end-label' }, s).textContent = moneyShort(THIS_MONTH.revenue);
+    MONTHS.forEach((d, i) => {
+      const hit = svg('rect', { x: x(i) - pw / 22, y: m.t, width: pw / 11, height: ph, fill: 'transparent', tabindex: 0, 'aria-label': `${d.label} ${d.year}: ${money(d.revenue)}` }, s);
+      tip(hit, `${d.label} ${d.year}<br><b>${money(d.revenue)}</b> from ${d.won} deals`);
+    });
+    el.appendChild(s);
+  }
+
+  function split() {
+    const open = STAGES.filter((s) => s.open).map((s) => ({ s, t: stageTotals(s.key) }));
+    const total = boardTotals().value;
+    const bar = document.getElementById('split');
+    bar.setAttribute('aria-label', 'Open pipeline by stage: ' + open.map(({ s, t }) => `${s.name} ${money(t.value)}`).join(', '));
+    bar.innerHTML = open.map(({ s, t }) => `<div tabindex="0" data-stage="${s.key}" style="flex:${t.value}; background:${s.color}"></div>`).join('');
+    bar.querySelectorAll('div').forEach((d) => {
+      const s = stageOf(d.dataset.stage), t = stageTotals(s.key);
+      tip(d, `${s.name}, ${t.count} deals<br><b>${money(t.value)}</b>, ${pct((t.value / total) * 100)} of the open pipeline`);
+    });
+    document.getElementById('split-legend').innerHTML = open.map(({ s, t }) => `
+      <div><div class="name"><i class="dot" style="background:${s.color}"></i>${s.name}<small>${t.count} deals · ${pct((t.value / total) * 100)}</small></div>
+      <div class="value">${money(t.value)}</div>
+      <div class="sub">${money(Math.round(t.expected))} expected at ${s.prob}%</div></div>`).join('');
+  }
+
+  function wonChart(el) {
+    const W = el.clientWidth, H = 260, m = { l: 26, r: 4, t: 18, b: 38 };
+    const s = svg('svg', { width: W, height: H, role: 'img', 'aria-label': 'Bar chart of deals won each month' });
+    const { max, step } = niceMax(Math.max(...MONTHS.map((d) => d.won)));
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / MONTHS.length, bw = Math.min(22, band * 0.56);
+    const y = (v) => m.t + ph - (ph * v) / max;
+    for (let v = 0; v <= max; v += step) {
+      svg('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, s);
+      svg('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, s).textContent = v;
+    }
+    const g = svg('g', {}, s);
+    MONTHS.forEach((d, i) => {
+      const cx = m.l + band * i + band / 2, current = i === MONTHS.length - 1;
+      const bar = svg('path', { d: topRoundedBar(cx - bw / 2, y(d.won), bw, y(0) - y(d.won)), fill: current ? '#06D6A0' : '#073B4C', tabindex: 0, 'aria-label': `${d.label} ${d.year}: ${d.won} deals won` }, s);
+      tip(bar, `${d.label} ${d.year}<br><b>${d.won}</b> deals won, ${money(d.revenue)}`);
+      monthAxis(g, cx, H - m.b + 20, i);
+      if (current) svg('text', { x: cx, y: y(d.won) - 8, 'text-anchor': 'middle', class: 'end-label' }, s).textContent = d.won + ' so far';
+    });
+    el.appendChild(s);
+  }
+
+  function funnel() {
+    const el = document.getElementById('funnel');
+    const rowH = 52, gap = 3, W = el.clientWidth, H = FUNNEL.length * rowH;
+    const s = svg('svg', { width: W, height: H, role: 'img', 'aria-label': 'Funnel of the value that reached each stage' });
+    const max = FUNNEL[0].value, cx = W / 2, wOf = (v) => Math.max(28, (v / max) * W);
+    FUNNEL.forEach((f, i) => {
+      const st = stageOf(f.stage);
+      const top = wOf(f.value), bottom = i < FUNNEL.length - 1 ? wOf(FUNNEL[i + 1].value) : top;
+      const y0 = i * rowH, y1 = y0 + rowH - gap;
+      const shape = svg('path', { d: `M${cx - top / 2},${y0}H${cx + top / 2}L${cx + bottom / 2},${y1}H${cx - bottom / 2}Z`, fill: st.color, tabindex: 0 }, s);
+      tip(shape, `${st.name}<br><b>${money(f.value)}</b> from ${f.count} deals`);
+      if (i) {
+        const share = pct((f.count / FUNNEL[i - 1].count) * 100);
+        const pill = svg('g', {}, s);
+        svg('rect', { x: cx - 22, y: y0 - 11, width: 44, height: 20, rx: 10, fill: '#fff' }, pill);
+        svg('text', { x: cx, y: y0 + 3, 'text-anchor': 'middle', class: 'conv' }, pill).textContent = share;
+      }
+    });
+    el.appendChild(s);
+    document.getElementById('funnel-labels').innerHTML = FUNNEL.map((f) => {
+      const st = stageOf(f.stage);
+      return `<div class="funnel-label"><div class="name"><i class="dot" style="background:${st.color}"></i>${st.name}</div><div class="val">${money(f.value)}<small>${f.count} deals</small></div></div>`;
+    }).join('');
+  }
+
+  function followUps() {
+    const groups = [
+      ['Overdue', FOLLOW_UPS.filter((f) => f.due < TODAY), 'overdue'],
+      ['Today', FOLLOW_UPS.filter((f) => f.due === TODAY), ''],
+      ['Next 7 days', FOLLOW_UPS.filter((f) => f.due > TODAY), ''],
+    ];
+    document.getElementById('follow-ups').innerHTML = groups.map(([title, items, cls]) => `
+      <div class="group-title ${cls}">${title}<span class="mono">${items.length}</span></div>
+      ${items.map((f) => `<div class="fu ${cls}">
+        <button class="check" aria-label="Mark done: ${esc(f.text)}"></button>
+        <div><div class="fu-text">${esc(f.text)}</div><div class="fu-on">${f.kind === 'deal' ? 'Deal' : 'Contact'}: <a href="#">${esc(f.on)}</a></div></div>
+        <div class="fu-due">${fmtDate(f.due)}</div></div>`).join('')}`).join('');
+  }
+
+  function activity() {
+    const label = { call: 'Call', email: 'Email', note: 'Note' };
+    const byDay = {};
+    ACTIVITY.forEach((a) => (byDay[a.at.slice(0, 10)] ||= []).push(a));
+    document.getElementById('activity').innerHTML = Object.entries(byDay).map(([day, items]) => `
+      <div class="day">${fmtDate(day)}</div>
+      ${items.map((a) => {
+        if (a.type === 'stage') {
+          const from = STAGES.find((s) => s.name === a.from), to = STAGES.find((s) => s.name === a.to);
+          return `<div class="act"><div class="act-time">${fmtTime(a.at)}</div><div class="act-icon">${icon('stage', 15)}</div>
+            <div><div class="act-title"><a href="#"><b>${esc(a.on)}</b></a></div>
+            <div class="act-text"><span class="stage-chip"><i class="dot" style="background:${from.color}"></i>${a.from}</span> to <span class="stage-chip"><i class="dot" style="background:${to.color}"></i>${a.to}</span></div></div></div>`;
+        }
+        return `<div class="act"><div class="act-time">${fmtTime(a.at)}</div><div class="act-icon">${icon(a.type, 15)}</div>
+          <div><div class="act-title"><b>${label[a.type]}</b> with ${esc(a.who)}${a.on !== a.who ? ` on <a href="#">${esc(a.on)}</a>` : ''}</div>
+          <div class="act-text">${esc(a.text)}</div></div></div>`;
+      }).join('')}`).join('');
+  }
+
+  function card(d, extra = '') {
+    const s = stageOf(d.stage);
+    return `<article class="card${d.late ? ' is-late' : ''}${extra}" tabindex="0" aria-roledescription="Draggable deal">
+      <div class="card-name">${esc(d.name)}</div>
+      <div class="card-org">${esc(d.org)}</div>
+      <div class="card-row"><span class="card-value">${money(d.value)}</span><span class="card-prob">${d.prob}%</span></div>
+      <div class="meter" style="background:${s.tint}"><i style="width:${d.prob}%; background:${s.color}"></i></div>
+      <div class="card-foot">${d.late ? '<span class="pill late">Late</span>' : ''}<span class="card-date">${fmtDate(d.close)}</span><span class="avatar" title="${esc(d.contact)}">${initials(d.contact)}</span></div>
+    </article>`;
+  }
+
+  function renderPipeline() {
+    const t = boardTotals();
+    document.getElementById('band').innerHTML = `
+      <div><div class="label">Open pipeline</div><div class="value">${money(t.value)}</div></div>
+      <div><div class="label">Expected revenue</div><div class="value">${money(Math.round(t.expected))}</div></div>
+      <div><div class="label">Open deals</div><div class="value">${t.count}</div></div>
+      <div><div class="label">Running late</div><div class="value late">${t.late}</div></div>
+      <div class="hint">Drag a card to change its stage or its place. With the keyboard, pick it up with Space.</div>`;
+    const board = document.getElementById('board');
+    board.innerHTML = STAGES.map((s) => {
+      const c = stageTotals(s.key);
+      let cards = c.deals.map((d) => card(d, d.name === 'Cobalt claims analytics' ? ' ghost' : '')).join('');
+      if (s.key === 'negotiation') {
+        const parts = c.deals.map((d) => card(d));
+        parts.splice(1, 0, '<div class="slot" aria-hidden="true"></div>');
+        cards = parts.join('');
+      }
+      const figs = s.open ? `<b>${money(c.value)}</b><span>${money(Math.round(c.expected))} expected</span>` : `<b>${money(c.value)}</b><span>Last 30 days</span>`;
+      return `<section class="column${s.open ? '' : ' closed'}" aria-label="${s.name}" data-stage="${s.key}">
+        <div class="col-head">
+          <div class="col-title"><i class="dot" style="background:${s.color}"></i>${s.name}<span class="count">${c.count}</span>
+            <button class="add" aria-label="Add a deal at ${s.name}">${icon('plus', 15)}</button></div>
+          <div class="col-figs">${figs}</div>
+        </div>
+        <div class="cards">${cards}</div>
+      </section>`;
+    }).join('');
+    // The card being dragged, floating between Proposal and Negotiation.
+    const dragged = DEALS.find((d) => d.name === 'Cobalt claims analytics');
+    const neg = board.querySelector('[data-stage="negotiation"]');
+    const slot = neg.querySelector('.slot');
+    const wrap = document.createElement('div');
+    wrap.innerHTML = card(dragged, ' dragging');
+    const el = wrap.firstElementChild;
+    const br = board.getBoundingClientRect(), sr = slot.getBoundingClientRect();
+    el.style.width = sr.width + 'px';
+    el.style.left = sr.left - br.left - 80 + 'px';
+    el.style.top = sr.top - br.top + 14 + 'px';
+    board.appendChild(el);
+  }
+
+  initScreens({ dashboard: renderDashboard, pipeline: renderPipeline });
+</script>
+</body>
+</html>
