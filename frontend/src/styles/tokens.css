@@ -1,0 +1,43 @@
+/* Colour tokens, from docs/spec.md section 2.7. The brand colours are used as
+   they are for fills, dots and chart marks; the -text shades for small text. */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --ink-muted: #4a6b76;
+  --ink-on-dark: #cdd8db;
+  --ink-on-dark-muted: #9db3b9;
+  --well: #f3f6f7;
+  --grid: #e3eaec;
+
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --sea-mist: #cdd8db;
+  --midnight: #073b4c;
+
+  --sea-green-text: #037a5b;
+  --marigold-text: #8a5a00;
+  --coral-text: #b4471f;
+  --cerulean-text: #0b6e8f;
+  --raspberry-text: #c42350;
+
+  --sea-green-tint: #cdf7ec;
+  --marigold-tint: #fff3da;
+  --coral-tint: #fde8e1;
+  --cerulean-tint: #cfe8f0;
+  --midnight-tint: #cdd8db;
+  --sea-mist-tint: #f5f7f8;
+  --raspberry-tint: #fcdae2;
+  --overdue-row: #fef1f4;
+
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --shadow-lift: 0 4px 14px rgba(7, 59, 76, 0.12);
+  --shadow-dialog: 0 24px 60px rgba(7, 59, 76, 0.28);
+}

@@ -1,6 +1,27 @@
 # Status
 
-The app hasn't been built yet.
+The MVP is built, following all eight phases of `docs/plan.md`, and `npm test` passes. The Test stage comes next: checking it by hand, as a salesperson would.
+
+## Install once
+
+Accountable needs two programs, installed once.
+
+1. **Node.js 24 or later.** Download the LTS version from https://nodejs.org and run the installer. To check it, open a new terminal and type `node --version`.
+2. **uv**, which runs the Python backend.
+   - Mac or Linux, in a terminal: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows, in PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+   Then open a new terminal, so it can find uv.
+
+## Run it
+
+In a terminal, in the `accountable` folder:
+
+- `npm run dev` starts Accountable and opens it in the browser at http://localhost:5173. The first time, it installs everything else it needs, which takes a few minutes and needs the internet. After that it works offline. Press Ctrl+C to stop it.
+- `npm run seed` resets the data to the sample data. Everything you've changed is lost.
+- `npm test` runs every test: Vitest, then pytest, then Playwright in Google Chrome. It takes about three minutes. The tests use their own database and ports, so they never change your data, and they can run while `npm run dev` is running.
+
+Your data is kept in `data/accountable.db`. If you start Accountable with no database there, it makes one with the sample data.
 
 ## Done
 
@@ -8,8 +29,24 @@ The app hasn't been built yet.
 - Design, part 1: `docs/spec.md` written, with the requirements, the design and 13 concerns at the top. All 13 concerns agreed. `docs/intent.md` now says a deal's stage changes also show on its main contact's timeline.
 - Design, part 2: three mockups of the dashboard and pipeline in `docs/mockups/` (`1-open-plan`, `2-midnight-frame`, `3-ledger`), each an HTML file with a screenshot of each screen. They share their sample figures through `docs/mockups/mockup-data.js`.
 - Design, part 3: mockup 2, Midnight frame, chosen on Nov 25, 2026, with the stage colours as they are. `docs/spec.md` (sections 2.7 and 2.8) now describes its look.
-- Build, part 1: `docs/plan.md` written, with the files that change, eight phases of work, 17 risks and the tests that prove it. No code yet.
+- Build, part 1: `docs/plan.md` written, with the files that change, eight phases of work, 17 risks and the tests that prove it.
+- Build, phase 1: the skeleton and the commands. `npm run dev` checks for Node.js and uv, installs what's missing, checks the ports, starts the backend and frontend, and opens the browser.
+- Build, phase 2: the backend's records, rules and deleting, with search, sort and paging, every rule in spec 1.2, and timelines.
+- Build, phase 3: the backend's sample data, pipeline and dashboard. With the large data set, every reply takes under 10 ms.
+- Build, phase 4: the Organizations, Contacts and Deals tables, with search, sort, paging, the status filter, and dialogs to add, edit and delete, all kept in the address.
+- Build, phase 5: the organization, contact and deal pages, and timelines where activities are logged, edited, deleted and followed up.
+- Build, phase 6: the pipeline board. Cards move with the mouse or the keyboard, the totals change straight away, a refused move puts the card back, and winning a deal says when its contact becomes a customer.
+- Build, phase 7: the dashboard, as in mockup 2: headline figures, the revenue line, deals won, the pipeline bar, the funnel, follow-ups and recent activity.
+- Build, phase 8: axe-core checks on every screen and dialog, a run-through with the keyboard alone, a test with the network blocked, and a timing test with the large data set (every screen opened in under 510 ms).
+
+## Notes from the build
+
+- Choices from `docs/plan.md` that were kept: a port already in use stops `npm run dev` with a plain message (risk 3); a deal with no organization can still be moved on the board, and its form asks for one on the next save (risk 12); date fields are typed as 11/24/2026 (risk 13).
+- Chrome logs a refused request, such as the 422 sent when a name is already taken, as a console error saying "Failed to load resource". That's the browser reporting an expected reply, and a web page can't turn it off. The tests let it through only where a test causes the refusal on purpose.
+- The dashboard has no "Log activity" button, unlike the mockup. Logging needs a contact or deal, so it happens on their pages.
+- Every API route commits its transaction before it replies, through `TRANSACTION` in `backend/app/db.py`. FastAPI's default ends a dependency after the reply, which let the browser's next request read data from before the save; a test now fails if any route uses the database another way.
+- pytest prints one warning, that Starlette's test client would rather use the newer `httpx2` package. It doesn't affect the tests.
 
 ## Next
 
-- Build: question `docs/plan.md`, then build phase 1 in a fresh session.
+- Test: the checks by hand in `docs/plan.md` (Proof, "Checked by hand"): Firefox, Safari and Edge at 1280 pixels wide, one start with the internet off, the screens against the mockup, and every section and action used as a salesperson would, with the browser's console open.
