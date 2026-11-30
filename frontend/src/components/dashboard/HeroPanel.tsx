@@ -2,9 +2,9 @@
 // and the revenue line beside them (DASH-1, DASH-2).
 
 import { Link } from 'react-router';
-import { Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, type GridLineTypeFunctionProps } from 'recharts';
 import type { Dashboard } from '../../api/types';
-import { bestMonth, change, monthSeries, type MonthPoint } from '../../lib/dashboard';
+import { bestMonth, change, monthSeries, niceAxis, type MonthPoint } from '../../lib/dashboard';
 import { formatCount, formatMoney, formatMoneyShort, formatMonthLong, plural } from '../../lib/format';
 import { Icon } from '../Icon';
 import { AXIS_TICK, GRID, MIDNIGHT, MonthTick, SEA_GREEN } from './charts';
@@ -25,6 +25,7 @@ export function HeroPanel({ data }: { data: Dashboard }) {
   const h = data.headline;
   const points = monthSeries(data.months);
   const best = bestMonth(points);
+  const axis = niceAxis(Math.max(...points.map((p) => p.revenue)), 6);
   const lastMonth = formatMonthLong(data.months[data.months.length - 2].month);
   const delta = change(h.revenue_this_month_cents, h.revenue_last_month_cents);
 
@@ -85,14 +86,23 @@ export function HeroPanel({ data }: { data: Dashboard }) {
         </div>
         <div className="chart" role="figure" aria-label="Line chart of revenue won each month for the last 12 months">
           <ResponsiveContainer width="100%" height={290}>
-            <AreaChart data={points} margin={{ top: 24, right: 60, left: 4, bottom: 8 }} accessibilityLayer>
-              <CartesianGrid vertical={false} stroke={GRID} />
-              <XAxis dataKey="key" tickLine={false} axisLine={false} interval={0} height={40} tick={<MonthTick points={points} />} />
+            <AreaChart data={points} margin={{ top: 14, right: 64, left: 0, bottom: 0 }} accessibilityLayer>
+              {/* As in the mockup, the gridlines run on past this month, under its label. */}
+              <CartesianGrid
+                vertical={false}
+                horizontal={(line: GridLineTypeFunctionProps) => (
+                  <line key={line.key} x1={line.x1} x2={line.x2 + 24} y1={line.y1} y2={line.y2} stroke={GRID} />
+                )}
+              />
+              <XAxis dataKey="key" tickLine={false} axisLine={false} interval={0} height={38} tickMargin={0} tick={<MonthTick points={points} />} />
               <YAxis
+                domain={[0, axis.max]}
+                ticks={axis.ticks}
                 tickFormatter={(v: number) => formatMoneyShort(v * 100)}
                 axisLine={false}
                 tickLine={false}
-                width={56}
+                width={52}
+                tickMargin={4}
                 tick={AXIS_TICK}
               />
               <Tooltip content={<RevenueTip />} cursor={{ stroke: '#CDD8DB' }} isAnimationActive={false} />

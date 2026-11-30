@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dashboard, TimelineEntry } from '../src/api/types';
-import { bestMonth, byDay, change, followUpGroups, monthSeries, stageShares } from '../src/lib/dashboard';
+import { bestMonth, byDay, change, followUpGroups, monthSeries, niceAxis, stageShares } from '../src/lib/dashboard';
 
 const months: Dashboard['months'] = [
   { month: '2025-12-01', revenue_cents: 300_000, deals_won: 1 },
@@ -38,6 +38,15 @@ describe("the dashboard's data", () => {
       ['Nov', 2026, 15000, 2, true, false],
     ]);
     expect(bestMonth(points)).toBe(3);
+  });
+
+  it('puts the chart axes in round steps, with room above the highest value', () => {
+    expect(niceAxis(248_000, 6)).toEqual({ max: 300_000, ticks: [0, 50_000, 100_000, 150_000, 200_000, 250_000, 300_000] });
+    expect(niceAxis(353_000, 6)).toEqual({ max: 400_000, ticks: [0, 100_000, 200_000, 300_000, 400_000] });
+    expect(niceAxis(6)).toEqual({ max: 8, ticks: [0, 2, 4, 6, 8] });
+    expect(niceAxis(19)).toEqual({ max: 25, ticks: [0, 5, 10, 15, 20, 25] });
+    // Nothing won: whole-number steps, never fractions of a deal or a dollar.
+    expect(niceAxis(0)).toEqual({ max: 2, ticks: [0, 1, 2] });
   });
 
   it('compares this month with last month', () => {

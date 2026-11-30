@@ -42,6 +42,25 @@ export function change(current: number, previous: number): { percent: number; up
   return { percent: Math.abs(percent), up: percent >= 0 };
 }
 
+/**
+ * The top of a chart's axis and its gridlines, in round steps (1, 2, 2.5 or 5
+ * times a power of ten), with at most maxSteps of them, as the mockup works it
+ * out. The top sits at least 8% above the largest value, so the label over the
+ * highest point fits. Steps are never under 1, so counts stay whole numbers.
+ */
+export function niceAxis(largest: number, maxSteps = 5): { max: number; ticks: number[] } {
+  const target = Math.max(largest, 1) * 1.08;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(target / maxSteps)));
+  let step = 1;
+  let steps = 1;
+  for (const m of [1, 2, 2.5, 5, 10, 20]) {
+    step = Math.max(m * magnitude, 1);
+    steps = Math.ceil(target / step);
+    if (steps <= maxSteps) break;
+  }
+  return { max: steps * step, ticks: Array.from({ length: steps + 1 }, (_, i) => i * step) };
+}
+
 /** The month with the most revenue, for its label on the line. */
 export function bestMonth(points: MonthPoint[]): number {
   return points.reduce((best, p, i) => (p.revenueCents > points[best].revenueCents ? i : best), 0);

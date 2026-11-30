@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Dashboard } from '../../api/types';
-import { monthSeries, type MonthPoint } from '../../lib/dashboard';
+import { monthSeries, niceAxis, type MonthPoint } from '../../lib/dashboard';
 import { formatMoney, plural } from '../../lib/format';
 import { AXIS_TICK, GRID, MIDNIGHT, MonthTick, SEA_GREEN } from './charts';
 
@@ -20,6 +20,7 @@ function WonTip({ active, payload }: { active?: boolean; payload?: { payload: Mo
 
 export function WonChart({ data }: { data: Dashboard }) {
   const points = monthSeries(data.months);
+  const axis = niceAxis(Math.max(...points.map((p) => p.won)));
   return (
     <section className="panel" aria-labelledby="won-title">
       <div className="panel-head">
@@ -30,10 +31,10 @@ export function WonChart({ data }: { data: Dashboard }) {
       </div>
       <div className="chart" role="figure" aria-label="Bar chart of deals won each month for the last 12 months">
         <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={points} margin={{ top: 24, right: 4, left: -16, bottom: 8 }} accessibilityLayer>
+          <BarChart data={points} margin={{ top: 18, right: 4, left: 0, bottom: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis dataKey="key" tickLine={false} axisLine={false} interval={0} height={40} tick={<MonthTick points={points} />} />
-            <YAxis allowDecimals={false} axisLine={false} tickLine={false} width={40} tick={AXIS_TICK} />
+            <XAxis dataKey="key" tickLine={false} axisLine={false} interval={0} height={38} tickMargin={0} tick={<MonthTick points={points} />} />
+            <YAxis domain={[0, axis.max]} ticks={axis.ticks} axisLine={false} tickLine={false} width={26} tickMargin={4} tick={AXIS_TICK} />
             <Tooltip content={<WonTip />} cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }} isAnimationActive={false} />
             <Bar dataKey="won" name="Deals won" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false}>
               {points.map((p) => (

@@ -19,7 +19,7 @@ In a terminal, in the `accountable` folder:
 
 - `npm run dev` starts Accountable and opens it in the browser at http://localhost:5173. The first time, it installs everything else it needs, which takes a few minutes and needs the internet. After that it works offline. Press Ctrl+C to stop it.
 - `npm run seed` resets the data to the sample data. Everything you've changed is lost.
-- `npm test` runs every test: Vitest, then pytest, then Playwright in Google Chrome. It takes about three minutes. The tests use their own database and ports, so they never change your data, and they can run while `npm run dev` is running.
+- `npm test` runs every test: Vitest, then pytest, then Playwright in Google Chrome. It takes about three minutes. All three run even when one fails, the summary at the end says how each went, and the command fails if any test failed. The tests use their own database and ports, so they never change your data, and they can run while `npm run dev` is running.
 
 Your data is kept in `data/accountable.db`. If you start Accountable with no database there, it makes one with the sample data.
 
@@ -38,12 +38,15 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 - Build, phase 6: the pipeline board. Cards move with the mouse or the keyboard, the totals change straight away, a refused move puts the card back, and winning a deal says when its contact becomes a customer.
 - Build, phase 7: the dashboard, as in mockup 2: headline figures, the revenue line, deals won, the pipeline bar, the funnel, follow-ups and recent activity.
 - Build, phase 8: axe-core checks on every screen and dialog, a run-through with the keyboard alone, a test with the network blocked, and a timing test with the large data set (every screen opened in under 510 ms).
+- Build, after the MVP: `npm test` runs through `scripts/test.mjs`, which runs all three suites even when one fails and exits with 1 if any test failed. A test left as `.only` now fails the run. `AGENTS.md` says to run `npm test` before calling work done.
+- Build, checked against mockup 2: the dashboard and pipeline screenshotted with Playwright at 1440 pixels wide beside the mockup, and their elements measured. The pipeline already matched. On the dashboard, both charts now count up their axes in round steps as the mockup does ($0, $100K, $200K rather than $90K, $180K), with the mockup's margins and plot heights, and the revenue gridlines run on under this month's label. The funnel's label column and percentage pills, and the follow-up circles (20px, inside the 24px button WCAG 2.2 needs), are the mockup's sizes too.
 
 ## Notes from the build
 
 - Choices from `docs/plan.md` that were kept: a port already in use stops `npm run dev` with a plain message (risk 3); a deal with no organization can still be moved on the board, and its form asks for one on the next save (risk 12); date fields are typed as 11/24/2026 (risk 13).
 - Chrome logs a refused request, such as the 422 sent when a name is already taken, as a console error saying "Failed to load resource". That's the browser reporting an expected reply, and a web page can't turn it off. The tests let it through only where a test causes the refusal on purpose.
 - The dashboard has no "Log activity" button, unlike the mockup. Logging needs a contact or deal, so it happens on their pages.
+- Other differences from mockup 2 that were kept: follow-ups say "Overdue" or "Today" under the date, as DASH-6 asks; body text is 16px, as spec 2.7 says, where the mockup uses 15px; a card's close date is 11px rather than 11.5px, so a "Late" pill, the date and the initials fit on one line; and cards sit 2px in from their column's edge, so the keyboard focus ring isn't cut off.
 - Every API route commits its transaction before it replies, through `TRANSACTION` in `backend/app/db.py`. FastAPI's default ends a dependency after the reply, which let the browser's next request read data from before the save; a test now fails if any route uses the database another way.
 - pytest prints one warning, that Starlette's test client would rather use the newer `httpx2` package. It doesn't affect the tests.
 

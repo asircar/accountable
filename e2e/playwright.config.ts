@@ -21,7 +21,9 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
   workers: 1,
-  forbidOnly: !!process.env.CI,
+  // A test.only left in by mistake would run that test alone and pass, so it
+  // fails the run instead.
+  forbidOnly: true,
   retries: 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },

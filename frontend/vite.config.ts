@@ -21,5 +21,8 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}', '../scripts/**/*.test.mjs'],
     setupFiles: ['tests/setup.ts'],
     env: { TZ: 'America/Los_Angeles' },
+    // An it.only left in by mistake would skip the rest of its file, so it
+    // fails the run instead.
+    allowOnly: false,
   },
 });
