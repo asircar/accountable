@@ -50,6 +50,17 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 - Every API route commits its transaction before it replies, through `TRANSACTION` in `backend/app/db.py`. FastAPI's default ends a dependency after the reply, which let the browser's next request read data from before the save; a test now fails if any route uses the database another way.
 - pytest prints one warning, that Starlette's test client would rather use the newer `httpx2` package. It doesn't affect the tests.
 
+## Review findings
+
+From the review of `mvp` against `main` with `docs/REVIEW.md`. All of them are fixed (see below).
+
+- Important: `PATCH /api/deals/{id}` with `"probability": null` returned a 500 (NOT NULL column). It now returns a 422 on the probability field.
+- Important: a deal value past the database's integer range returned a 500. Values are now limited to $1,000,000,000,000, with a message on the field.
+- Nit: on a stage change, a probability or close date equal to the saved one was treated as not set by hand (DEAL-4, DEAL-5). A value sent in the same save is now always used; the deal form already fills in the new stage's usual probability.
+- Nit: any text was accepted as an organization website. It now has to look like a web address, with a message on the field.
+- Found while testing: 6 Playwright tests failed, with or without the fixes above. The sample data's random choices shift with the day of the month, and seeded on Dec 2 Northgate Logistics got no deals, which those tests expect it to have. The first deals now go one to each organization, so every organization has at least one deal on any date. The timing test also opened the first deal by stage, which can have no timeline entries; it now picks one that has some.
+- Nit, kept: `POST /deals/{id}/move` doesn't check the main contact's organization. This is plan risk 12, chosen on purpose.
+
 ## Next
 
 - Test: the checks by hand in `docs/plan.md` (Proof, "Checked by hand"): Firefox, Safari and Edge at 1280 pixels wide, one start with the internet off, the screens against the mockup, and every section and action used as a salesperson would, with the browser's console open.

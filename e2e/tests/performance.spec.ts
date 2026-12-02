@@ -29,7 +29,15 @@ test('with the large data set, every screen opens in under a second (GEN-7, conc
 
     const busiest = (await api('/contacts?sort=name&page_size=100')).items[0];
     const org = (await api('/organizations?sort=contacts&dir=desc')).items[0];
-    const deal = (await api('/deals?sort=stage')).items[0];
+    // A deal with something on its timeline, so the screen has something to wait for.
+    const dealsByStage = (await api('/deals?sort=stage&page_size=100')).items;
+    let deal = dealsByStage[0];
+    for (const candidate of dealsByStage) {
+      if ((await api(`/deals/${candidate.id}/timeline`)).items.length > 0) {
+        deal = candidate;
+        break;
+      }
+    }
     const nav = page.getByRole('navigation', { name: 'Sections' });
 
     type Ready = { fn: string | ((arg: any) => boolean); arg?: unknown };

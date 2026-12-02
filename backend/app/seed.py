@@ -387,6 +387,10 @@ class Builder:
         manual_left = max(3, len(specs) // 40)
         for deal_id, (stage, close_date) in enumerate(specs, start=1):
             org = self.rng.choice(orgs)
+            if deal_id <= len(orgs):
+                # The first deals go one to each organization, so none has an empty page
+                # whatever today's date does to the random choices.
+                org = orgs[deal_id - 1]
             name, value = self.deal_name_and_value(org, used_names)
             people = self.contacts_by_org.get(org["id"], [])
             contact = self.rng.choice(people) if people and self.rng.random() < 0.92 else None

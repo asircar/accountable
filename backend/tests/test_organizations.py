@@ -100,3 +100,12 @@ def test_a_missing_organization_is_404(client):
     assert client.patch("/api/organizations/999", json={"name": "X"}).status_code == 404
     assert client.delete("/api/organizations/999").status_code == 404
     assert client.get("/api/organizations/999/contacts").status_code == 404
+
+
+def test_a_website_that_isnt_a_web_address_is_refused(client):
+    for bad in ["javascript:alert(1)", "not a site", "acme", "https://", "acme..", "ftp://acme.com"]:
+        response = client.post("/api/organizations", json={"name": "Acme", "website": bad})
+        assert response.status_code == 422, bad
+        assert response.json()["errors"]["website"] == "Enter a web address like example.com."
+    ok = client.post("/api/organizations", json={"name": "Acme", "website": "www.acme.com/about"})
+    assert ok.status_code == 201

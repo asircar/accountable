@@ -5,6 +5,7 @@ arithmetic."""
 from __future__ import annotations
 
 from datetime import date, timedelta
+from urllib.parse import urlsplit
 
 STAGES = ("new", "qualified", "proposal", "negotiation", "won", "lost")
 OPEN_STAGES = ("new", "qualified", "proposal", "negotiation")
@@ -136,6 +137,20 @@ def add_months(day: date, months: int) -> date:
 def _days_in_month(year: int, month: int) -> int:
     next_first = date(year + (month == 12), month % 12 + 1, 1)
     return (next_first - timedelta(days=1)).day
+
+
+def is_web_address(website: str) -> bool:
+    """Whether a normalized website looks like http(s)://host.tld (ORG-1)."""
+    parts = urlsplit(website)
+    try:
+        host = parts.hostname
+    except ValueError:
+        return False
+    if parts.scheme not in ("http", "https") or not host:
+        return False
+    if any(ch.isspace() for ch in website):
+        return False
+    return host == "localhost" or ("." in host and not host.startswith(".") and not host.endswith("."))
 
 
 def normalize_website(website: str | None) -> str | None:

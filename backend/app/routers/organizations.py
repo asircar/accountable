@@ -10,7 +10,7 @@ from sqlalchemy import Connection, and_, case, delete, func, insert, select, upd
 from backend.app import clock
 from backend.app.db import TRANSACTION, contacts, deals, organizations
 from backend.app.listing import ListParams, list_params, paginate
-from backend.app.rules import OPEN_STAGES, NotFound, RuleError, normalize_website
+from backend.app.rules import OPEN_STAGES, NotFound, RuleError, is_web_address, normalize_website
 from backend.app.schemas import Organization, OrganizationDetail, OrganizationIn, Page
 
 router = APIRouter(tags=["organizations"])
@@ -102,11 +102,14 @@ def _validate(conn: Connection, values: dict[str, Any], organization_id: int | N
             clash = clash.where(o.c.id != organization_id)
         if conn.scalar(clash) is not None:
             errors["name"] = f"An organization called {name} already exists."
+    website = normalize_website(values.get("website"))
+    if website is not None and not is_web_address(website):
+        errors["website"] = "Enter a web address like example.com."
     if errors:
         raise RuleError(errors)
     return {
         "name": name,
-        "website": normalize_website(values.get("website")),
+        "website": website,
         "industry": (values.get("industry") or "").strip() or None,
         "notes": (values.get("notes") or "").strip() or None,
     }

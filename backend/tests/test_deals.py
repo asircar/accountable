@@ -72,7 +72,7 @@ def test_a_probability_set_by_hand_stays_until_the_stage_changes(client, make):
     assert hand["probability"] == 55
     renamed = client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "probability": 55}).json()
     assert renamed["probability"] == 55
-    moved = client.patch(f"/api/deals/{deal['id']}", json={"stage": "negotiation", "probability": 55}).json()
+    moved = client.patch(f"/api/deals/{deal['id']}", json={"stage": "negotiation"}).json()
     assert moved["probability"] == 70
 
 
@@ -100,7 +100,7 @@ def test_the_close_date_becomes_today_on_won_or_lost_and_can_be_edited_after(cli
     edited = client.patch(f"/api/deals/{deal['id']}", json={"close_date": "2026-11-20"}).json()
     assert edited["close_date"] == "2026-11-20"
     other = make.deal(stage="negotiation", close_date="2027-02-01")
-    lost = client.patch(f"/api/deals/{other['id']}", json={"stage": "lost", "close_date": "2027-02-01"}).json()
+    lost = client.patch(f"/api/deals/{other['id']}", json={"stage": "lost"}).json()
     assert lost["close_date"] == TODAY.isoformat()
 
 
@@ -231,3 +231,19 @@ def test_a_missing_deal_is_404(client):
     assert client.patch("/api/deals/999", json={"name": "X"}).status_code == 404
     assert client.delete("/api/deals/999").status_code == 404
     assert client.get("/api/deals/999/timeline").status_code == 404
+
+
+def test_a_null_probability_or_a_huge_value_is_refused_not_a_server_error(client, make):
+    deal = make.deal()
+    response = client.patch(f"/api/deals/{deal['id']}", json={"probability": None})
+    assert response.status_code == 422
+    assert response.json()["errors"] == {"probability": "Enter a probability from 0 to 100%."}
+    response = client.patch(f"/api/deals/{deal['id']}", json={"value_cents": 10**20})
+    assert response.status_code == 422
+    assert "value_cents" in response.json()["errors"]
+
+
+def test_a_probability_equal_to_the_saved_one_is_still_set_by_hand_on_a_stage_change(client, make):
+    deal = make.deal(stage="new")
+    saved = client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified", "probability": 5}).json()
+    assert saved["probability"] == 5

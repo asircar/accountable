@@ -117,7 +117,10 @@ def get_detail(conn: Connection, deal_id: int) -> dict[str, Any]:
 # ---------- Rules ----------
 
 
-def _validate(conn: Connection, values: dict[str, Any]) -> dict[str, Any]:
+MAX_VALUE_CENTS = 100_000_000_000_000  # $1,000,000,000,000
+
+
+def _validate(conn: Connection, values: dict[str, Any], probability_required: bool = False) -> dict[str, Any]:
     """Checks a deal as it will be saved. A deal can't be saved without an
     organization (DEAL-1, DEAL-10), and its main contact must work there (DEAL-2)."""
     errors: dict[str, str] = {}
@@ -151,9 +154,13 @@ def _validate(conn: Connection, values: dict[str, Any]) -> dict[str, Any]:
     value = values.get("value_cents")
     if value is None or value < 0:
         errors["value_cents"] = "Enter a value of $0 or more."
+    elif value > MAX_VALUE_CENTS:
+        errors["value_cents"] = "Enter a value of $1,000,000,000,000 or less."
 
     probability = values.get("probability")
-    if probability is not None and not 0 <= probability <= 100:
+    if probability is None and probability_required:
+        errors["probability"] = "Enter a probability from 0 to 100%."
+    elif probability is not None and not 0 <= probability <= 100:
         errors["probability"] = "Enter a probability from 0 to 100%."
 
     if values.get("close_date") is None:
@@ -285,17 +292,14 @@ def update_deal(deal_id: int, body: DealIn, conn: Connection = TRANSACTION) -> D
         raise NotFound("deal")
     current = dict(current)
     sent = body.model_dump(exclude_unset=True)
-    values = _validate(conn, {**current, **sent})
+    values = _validate(conn, {**current, **sent}, probability_required=True)
     new_stage = values["stage"]
 
     if new_stage != current["stage"]:
-        # A probability or close date counts as set by hand when this save changes it.
+        # A probability or close date sent with the change is set by hand. The deal
+        # form fills in the new stage's usual ones, so an untouched form agrees.
         probability = sent.get("probability")
-        if probability == current["probability"]:
-            probability = None
         close_date = sent.get("close_date")
-        if close_date == current["close_date"]:
-            close_date = None
         extra = {
             **{k: v for k, v in values.items() if k not in ("stage", "probability", "close_date")},
             "close_date": values["close_date"],
