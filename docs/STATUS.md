@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built, following all eight phases of `docs/plan.md`, and `npm test` passes. The Test stage comes next: checking it by hand, as a salesperson would.
+The MVP is built, following all eight phases of `docs/changes/mvp/plan.md`, and `npm test` passes. The Test stage comes next: checking it by hand, as a salesperson would.
 
 ## Install once
 
@@ -25,11 +25,11 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 
 ## Done
 
-- Plan: `docs/intent.md` updated with the answers from the interview (deleting, required links, close dates, stage probabilities, timelines, follow-ups, Won and Lost columns, sample data, setup, fonts, dates, browsers, data volume, accessibility).
-- Design, part 1: `docs/spec.md` written, with the requirements, the design and 13 concerns at the top. All 13 concerns agreed. `docs/intent.md` now says a deal's stage changes also show on its main contact's timeline.
+- Plan: `docs/changes/mvp/intent.md` updated with the answers from the interview (deleting, required links, close dates, stage probabilities, timelines, follow-ups, Won and Lost columns, sample data, setup, fonts, dates, browsers, data volume, accessibility).
+- Design, part 1: `docs/spec.md` written, with the requirements, the design and 13 concerns at the top. All 13 concerns agreed. `docs/changes/mvp/intent.md` now says a deal's stage changes also show on its main contact's timeline.
 - Design, part 2: three mockups of the dashboard and pipeline in `docs/mockups/` (`1-open-plan`, `2-midnight-frame`, `3-ledger`), each an HTML file with a screenshot of each screen. They share their sample figures through `docs/mockups/mockup-data.js`.
 - Design, part 3: mockup 2, Midnight frame, chosen on Nov 25, 2026, with the stage colours as they are. `docs/spec.md` (sections 2.7 and 2.8) now describes its look.
-- Build, part 1: `docs/plan.md` written, with the files that change, eight phases of work, 17 risks and the tests that prove it.
+- Build, part 1: `docs/changes/mvp/plan.md` written, with the files that change, eight phases of work, 17 risks and the tests that prove it.
 - Build, phase 1: the skeleton and the commands. `npm run dev` checks for Node.js and uv, installs what's missing, checks the ports, starts the backend and frontend, and opens the browser.
 - Build, phase 2: the backend's records, rules and deleting, with search, sort and paging, every rule in spec 1.2, and timelines.
 - Build, phase 3: the backend's sample data, pipeline and dashboard. With the large data set, every reply takes under 10 ms.
@@ -40,10 +40,11 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 - Build, phase 8: axe-core checks on every screen and dialog, a run-through with the keyboard alone, a test with the network blocked, and a timing test with the large data set (every screen opened in under 510 ms).
 - Build, after the MVP: `npm test` runs through `scripts/test.mjs`, which runs all three suites even when one fails and exits with 1 if any test failed. A test left as `.only` now fails the run. `AGENTS.md` says to run `npm test` before calling work done.
 - Build, checked against mockup 2: the dashboard and pipeline screenshotted with Playwright at 1440 pixels wide beside the mockup, and their elements measured. The pipeline already matched. On the dashboard, both charts now count up their axes in round steps as the mockup does ($0, $100K, $200K rather than $90K, $180K), with the mockup's margins and plot heights, and the revenue gridlines run on under this month's label. The funnel's label column and percentage pills, and the follow-up circles (20px, inside the 24px button WCAG 2.2 needs), are the mockup's sizes too.
+- Harness, the docs: `intent.md` and `plan.md` moved into `docs/changes/mvp/`, unchanged. `docs/spec.md` now describes the whole product as it is: the problem from the intent at the top, the requirements and design, and the 13 concerns at the end, with the same IDs, section numbers and concern numbers the code cites. It also takes in what was only in the plan, the review fixes and this file's notes, and was checked against the code and corrected where the two differed. `AGENTS.md` says to read `docs/spec.md` first and only the current branch's `docs/changes/<branch name>/`. `docs/REVIEW.md` flags code that `docs/spec.md` doesn't describe.
 
 ## Notes from the build
 
-- Choices from `docs/plan.md` that were kept: a port already in use stops `npm run dev` with a plain message (risk 3); a deal with no organization can still be moved on the board, and its form asks for one on the next save (risk 12); date fields are typed as 11/24/2026 (risk 13).
+- Choices from `docs/changes/mvp/plan.md` that were kept: a port already in use stops `npm run dev` with a plain message (risk 3); a deal with no organization can still be moved on the board, and its form asks for one on the next save (risk 12); date fields are typed as 11/24/2026 (risk 13).
 - Chrome logs a refused request, such as the 422 sent when a name is already taken, as a console error saying "Failed to load resource". That's the browser reporting an expected reply, and a web page can't turn it off. The tests let it through only where a test causes the refusal on purpose.
 - The dashboard has no "Log activity" button, unlike the mockup. Logging needs a contact or deal, so it happens on their pages.
 - Other differences from mockup 2 that were kept: follow-ups say "Overdue" or "Today" under the date, as DASH-6 asks; body text is 16px, as spec 2.7 says, where the mockup uses 15px; a card's close date is 11px rather than 11.5px, so a "Late" pill, the date and the initials fit on one line; and cards sit 2px in from their column's edge, so the keyboard focus ring isn't cut off.
@@ -63,4 +64,5 @@ From the review of `mvp` against `main` with `docs/REVIEW.md`. All of them are f
 
 ## Next
 
-- Test: the checks by hand in `docs/plan.md` (Proof, "Checked by hand"): Firefox, Safari and Edge at 1280 pixels wide, one start with the internet off, the screens against the mockup, and every section and action used as a salesperson would, with the browser's console open.
+- Fix: on Dec 21, 2026, `npm test` failed 3 end-to-end tests (`accessibility.spec.ts:8`, `dashboard.spec.ts:11`, `shell.spec.ts:23`), all with axe-core's `link-in-text-block` on the dashboard's recent activity. Links are `--cerulean-text` with no underline, under 3:1 against the Midnight text around them, and axe only counts a link as in a sentence when the words around it are longer than the link ("Email with" beside "Zoe Ivers"). The sample data is dated relative to today, so it fails only on days when a short contact or deal name lands in the 10 newest entries. Links inside a sentence need an underline, or another mark besides colour.
+- Test: the checks by hand in `docs/changes/mvp/plan.md` (Proof, "Checked by hand"): Firefox, Safari and Edge at 1280 pixels wide, one start with the internet off, the screens against the mockup, and every section and action used as a salesperson would, with the browser's console open.
