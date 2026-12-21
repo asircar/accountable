@@ -402,6 +402,8 @@ Each brand colour also has a tint, 20% of the colour on white, for badges and hi
 
 **Buttons:** fully rounded. The main action is Sea Green with Midnight text. Other buttons are white with Midnight text. Delete is `--raspberry-text` with white text. Every control shows a 2px Cerulean focus ring with a small gap when reached by keyboard.
 
+**Links:** `--cerulean-text`. A link inside a sentence is also underlined (1px, 2px below the text, 2px thick on hover): in recent activity ("Email with …"), in follow-ups ("Contact: …"), on a contact's timeline ("On deal: …"), in the line under a page's title, and in paragraphs. Colour alone can't set these apart. Beside Midnight text a link would need 3:1, and no colour that's also 4.5:1 on white reaches it. Beside `--ink-muted` text the link colour is just as light, so only its hue differs. Links that stand alone, such as names in tables, the sidebar and panel links, aren't underlined.
+
 **Charts:** charts of won deals use the Won colour, Midnight, with the current month in Sea Green. Charts by stage use the stage colours. Otherwise brand colours for marks, `--ink-muted` for axis labels in JetBrains Mono, Sea Mist gridlines, and tooltips that show the full figure with its currency. Axes count up in round steps, such as $0, $100K, $200K.
 
 **Copy:** buttons say what they do ("Add deal", "Save", "Delete", "Log activity"). Empty states say what's missing ("No follow-ups due in the next 7 days."). No exclamation marks anywhere.
@@ -426,7 +428,7 @@ Mockup 2 shows the dashboard and the pipeline. The other screens follow its styl
 - Sortable headings are buttons and say which way they're sorted.
 - Pipeline moves work as in PIPE-4, with dnd-kit's keyboard sensor and spoken messages such as "Picked up Northgate renewal. Proposal, position 3 of 12."
 - The revenue and deals-won charts can be read with the keyboard through Recharts' accessible charts. The funnel's figures are a plain list beside its drawing, which is hidden from screen readers. The headline figures are plain text.
-- Colour is never the only sign: late deals and overdue follow-ups have the word as well as the colour.
+- Colour is never the only sign: late deals and overdue follow-ups have the word as well as the colour, and links inside a sentence are underlined (2.7).
 
 ### 2.10 Performance
 
@@ -448,7 +450,7 @@ Mockup 2 shows the dashboard and the pipeline. The other screens follow its styl
 | The pipeline (1.8) | pytest for the move rules and positions; Vitest for the instant totals and what a screen reader hears; end-to-end drags with the mouse and the keyboard, then a refresh |
 | Timelines and follow-ups (ACT-1 to ACT-6) | pytest for the timeline query and the 7-day window; end-to-end for logging, editing, deleting and marking done |
 | The dashboard (1.4) | pytest against known data with a fixed date; end-to-end checks that its figures match the API, and that a deal won and a follow-up logged show up |
-| Keyboard, contrast, formatting, offline (GEN-9 to GEN-12, 2.9) | end-to-end runs with the keyboard alone, axe-core on every screen and dialog, Vitest for the formatting functions, and a test with the network blocked |
+| Keyboard, contrast, formatting, offline (GEN-9 to GEN-12, 2.9) | end-to-end runs with the keyboard alone, axe-core on every screen and dialog, a test with short names that checks links inside sentences on any date, Vitest for the formatting functions, and a test with the network blocked |
 | Speed (GEN-7) | an end-to-end test that times each screen with the large data set, and a pytest guard that each reply with the large data set takes under 300 ms |
 | The look (2.7, 2.8) | Playwright screenshots of the dashboard and pipeline at 1440 by 900, compared by eye with mockup 2 |
 

@@ -17,6 +17,58 @@ test('every screen passes the WCAG AA checks, contrast included (GEN-9)', async 
   }
 });
 
+test('links inside a sentence stand out by more than colour, whatever the names (GEN-9)', async ({ page }) => {
+  // axe-core counts a link as part of a sentence when the text around it is
+  // longer than the link, as in "Email with Al Wu". The sample data only has
+  // names that short on some days, so this test makes its own.
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const followUp = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+  const org = await api('/organizations', {
+    method: 'POST',
+    body: { name: 'Ox', industry: 'Financial services and insurance', website: 'ox.io' },
+  });
+  const contact = await api('/contacts', {
+    method: 'POST',
+    body: { name: 'Al Wu', job_title: 'Vice President of Operations', organization_id: org.id },
+  });
+  const deal = await api('/deals', {
+    method: 'POST',
+    body: { name: 'Q1', organization_id: org.id, main_contact_id: contact.id, stage: 'proposal', value_cents: 1_000_000, close_date: followUp },
+  });
+  await api('/activities', {
+    method: 'POST',
+    body: { kind: 'email', contact_id: contact.id, description: 'Sent the pricing.', follow_up_date: followUp },
+  });
+  await api('/activities', {
+    method: 'POST',
+    body: { kind: 'call', deal_id: deal.id, description: 'Went through the proposal.', follow_up_date: followUp },
+  });
+
+  // axe-core catches a link beside Midnight text, as in recent activity. Beside
+  // --ink-muted text the link colour is just as light, so axe takes the two for
+  // the same colour and passes them, and those links are checked for their
+  // underline directly.
+  const screens: [string, string[]][] = [
+    ['/', ['.act-title a', '.fu-on a']],
+    [`/organizations/${org.id}`, ['.page-head p a']],
+    [`/contacts/${contact.id}`, ['.page-head p a', '.entry-meta .on a']],
+    [`/deals/${deal.id}`, ['.page-head p a']],
+  ];
+  for (const [screen, inText] of screens) {
+    await page.goto(screen);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expectAccessible(page);
+    for (const selector of inText) {
+      await expect(page.locator(selector).first()).toBeVisible();
+      for (const link of await page.locator(selector).all()) {
+        await expect(link).toHaveCSS('text-decoration-line', 'underline');
+      }
+    }
+  }
+});
+
 test('every dialog passes the WCAG AA checks', async ({ page }) => {
   const deal = (await api('/deals?sort=stage')).items.find((d: any) => d.main_contact_id);
   await page.goto('/organizations');
