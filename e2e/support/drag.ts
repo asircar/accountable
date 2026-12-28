@@ -9,11 +9,11 @@ export function column(page: Page, stage: string) {
 }
 
 export function cardIn(page: Page, stage: string, index: number) {
-  return column(page, stage).locator('article').nth(index);
+  return column(page, stage).locator('[data-deal-id]').nth(index);
 }
 
 export function cardById(page: Page, id: number) {
-  return page.locator(`article[data-deal-id="${id}"]`);
+  return page.locator(`[data-deal-id="${id}"]`);
 }
 
 /** Drags a card onto a target: above or below another card, or into a column. */

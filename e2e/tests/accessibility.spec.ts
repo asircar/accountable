@@ -196,7 +196,7 @@ test('a salesperson can do everything with the keyboard alone (GEN-9, criterion 
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Space');
-  await expect(column(page, 'proposal').locator(`article[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(column(page, 'proposal').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
   await expect.poll(async () => (await api(`/deals/${deal.id}`)).stage).toBe('proposal');
 
   // Mark the follow-up done on the dashboard.

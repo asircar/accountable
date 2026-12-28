@@ -1,7 +1,7 @@
 // The add, edit and delete dialogs a page needs, in one place, so every table and
 // record page behaves the same way.
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../api/client';
 import { useDeleteContact } from '../api/contacts';
@@ -40,6 +40,21 @@ export function useRecordEditors({ leaveTo }: { leaveTo?: (target: DeleteTarget)
   const deleteDeal = useDeleteDeal();
   const close = () => setEditing(null);
 
+  // The same functions on every render, so a page can make its table's columns once.
+  const openers = useMemo(
+    () => ({
+      addOrganization: () => setEditing({ kind: 'organization', record: null }),
+      editOrganization: (record: Organization) => setEditing({ kind: 'organization', record }),
+      addContact: (organization?: Picked | null) => setEditing({ kind: 'contact', record: null, organization }),
+      editContact: (record: Contact) => setEditing({ kind: 'contact', record }),
+      addDeal: (start: { stage?: Stage; organization?: Picked | null } = {}) =>
+        setEditing({ kind: 'deal', record: null, ...start }),
+      editDeal: (record: Deal) => setEditing({ kind: 'deal', record }),
+      confirmDelete: (target: DeleteTarget) => setDeleting(target),
+    }),
+    [],
+  );
+
   const saved = (name: string, isNew: boolean, extra: string | null = null) => {
     close();
     toast(extra ?? (isNew ? `Added ${name}.` : `Saved ${name}.`));
@@ -49,7 +64,11 @@ export function useRecordEditors({ leaveTo }: { leaveTo?: (target: DeleteTarget)
   if (editing?.kind === 'organization') {
     dialog = (
       <RecordDialog title={editing.record ? `Edit ${editing.record.name}` : 'Add organization'} isOpen onClose={close}>
-        <OrganizationForm organization={editing.record} onCancel={close} onSaved={(o) => saved(o.name, !editing.record)} />
+        <OrganizationForm
+          organization={editing.record}
+          onCancel={close}
+          onSaved={(o) => saved(o.name, !editing.record)}
+        />
       </RecordDialog>
     );
   } else if (editing?.kind === 'contact') {
@@ -110,12 +129,6 @@ export function useRecordEditors({ leaveTo }: { leaveTo?: (target: DeleteTarget)
         {confirm}
       </>
     ),
-    addOrganization: () => setEditing({ kind: 'organization', record: null }),
-    editOrganization: (record: Organization) => setEditing({ kind: 'organization', record }),
-    addContact: (organization?: Picked | null) => setEditing({ kind: 'contact', record: null, organization }),
-    editContact: (record: Contact) => setEditing({ kind: 'contact', record }),
-    addDeal: (start: { stage?: Stage; organization?: Picked | null } = {}) => setEditing({ kind: 'deal', record: null, ...start }),
-    editDeal: (record: Deal) => setEditing({ kind: 'deal', record }),
-    confirmDelete: (target: DeleteTarget) => setDeleting(target),
+    ...openers,
   };
 }

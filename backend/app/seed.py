@@ -16,6 +16,7 @@ import argparse
 import random
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 from typing import Any
 
 from sqlalchemy import Connection, Engine, delete, insert
@@ -32,14 +33,56 @@ from backend.app.rules import (
 )
 
 INDUSTRIES = {
-    "Logistics": ["Northgate Logistics", "Bluewater Shipping", "Redcliff Freight", "Pinecrest Distribution", "Ironbridge Haulage"],
-    "Healthcare": ["Fernwood Health", "Clearview Clinics", "Maple Grove Medical", "Silverline Care", "Brookside Dental Group"],
+    "Logistics": [
+        "Northgate Logistics",
+        "Bluewater Shipping",
+        "Redcliff Freight",
+        "Pinecrest Distribution",
+        "Ironbridge Haulage",
+    ],
+    "Healthcare": [
+        "Fernwood Health",
+        "Clearview Clinics",
+        "Maple Grove Medical",
+        "Silverline Care",
+        "Brookside Dental Group",
+    ],
     "Retail": ["Fernhill Outfitters", "Copperleaf Home", "Lantern & Co", "Willow Lane Grocers", "Summit Sports Supply"],
-    "Financial services": ["Cobalt Insurance", "Granite Credit Union", "Meridian Wealth", "Oakmont Lending", "Keystone Payments"],
-    "Manufacturing": ["Atlas Precision Parts", "Brightwave Plastics", "Ridgeway Tools", "Sterling Fabrication", "Hollow Creek Foods"],
-    "Education": ["Westfield Academy Trust", "Lakeshore College", "Bright Path Tutoring", "Riverside School District", "Elmwood Learning"],
-    "Hospitality": ["Seabreeze Hotels", "Juniper Kitchen Group", "Starlight Cinemas", "Harborview Resorts", "Tidewater Events"],
-    "Construction": ["Stonegate Builders", "Cedar Ridge Homes", "Bluestone Civil", "Parkline Architects", "Quarry Hill Contractors"],
+    "Financial services": [
+        "Cobalt Insurance",
+        "Granite Credit Union",
+        "Meridian Wealth",
+        "Oakmont Lending",
+        "Keystone Payments",
+    ],
+    "Manufacturing": [
+        "Atlas Precision Parts",
+        "Brightwave Plastics",
+        "Ridgeway Tools",
+        "Sterling Fabrication",
+        "Hollow Creek Foods",
+    ],
+    "Education": [
+        "Westfield Academy Trust",
+        "Lakeshore College",
+        "Bright Path Tutoring",
+        "Riverside School District",
+        "Elmwood Learning",
+    ],
+    "Hospitality": [
+        "Seabreeze Hotels",
+        "Juniper Kitchen Group",
+        "Starlight Cinemas",
+        "Harborview Resorts",
+        "Tidewater Events",
+    ],
+    "Construction": [
+        "Stonegate Builders",
+        "Cedar Ridge Homes",
+        "Bluestone Civil",
+        "Parkline Architects",
+        "Quarry Hill Contractors",
+    ],
 }
 INDUSTRY_NOUNS = {
     "Logistics": ["Logistics", "Freight", "Shipping"],
@@ -52,13 +95,77 @@ INDUSTRY_NOUNS = {
     "Construction": ["Builders", "Homes", "Civil"],
 }
 PREFIXES = [
-    "Alder", "Amber", "Arrow", "Aspen", "Beacon", "Birch", "Bramble", "Canyon", "Cascade", "Clover", "Coral",
-    "Crescent", "Crown", "Delta", "Driftwood", "Eagle", "Ember", "Evergreen", "Falcon", "Foxglove", "Garnet",
-    "Glacier", "Golden", "Harbor", "Hawthorn", "Heron", "Highland", "Horizon", "Indigo", "Ivy", "Jasper",
-    "Kestrel", "Laurel", "Linden", "Lodestar", "Marble", "Meadow", "Mesa", "Mill", "Monarch", "Moss",
-    "Nimbus", "Oak", "Orchard", "Osprey", "Pacific", "Pebble", "Pioneer", "Prairie", "Quartz", "Raven",
-    "Redwood", "Ridge", "River", "Rowan", "Saffron", "Sage", "Sequoia", "Shoreline", "Sierra", "Slate",
-    "Sparrow", "Spruce", "Sunrise", "Thistle", "Timber", "Topaz", "Trident", "Valley", "Vantage", "Willow",
+    "Alder",
+    "Amber",
+    "Arrow",
+    "Aspen",
+    "Beacon",
+    "Birch",
+    "Bramble",
+    "Canyon",
+    "Cascade",
+    "Clover",
+    "Coral",
+    "Crescent",
+    "Crown",
+    "Delta",
+    "Driftwood",
+    "Eagle",
+    "Ember",
+    "Evergreen",
+    "Falcon",
+    "Foxglove",
+    "Garnet",
+    "Glacier",
+    "Golden",
+    "Harbor",
+    "Hawthorn",
+    "Heron",
+    "Highland",
+    "Horizon",
+    "Indigo",
+    "Ivy",
+    "Jasper",
+    "Kestrel",
+    "Laurel",
+    "Linden",
+    "Lodestar",
+    "Marble",
+    "Meadow",
+    "Mesa",
+    "Mill",
+    "Monarch",
+    "Moss",
+    "Nimbus",
+    "Oak",
+    "Orchard",
+    "Osprey",
+    "Pacific",
+    "Pebble",
+    "Pioneer",
+    "Prairie",
+    "Quartz",
+    "Raven",
+    "Redwood",
+    "Ridge",
+    "River",
+    "Rowan",
+    "Saffron",
+    "Sage",
+    "Sequoia",
+    "Shoreline",
+    "Sierra",
+    "Slate",
+    "Sparrow",
+    "Spruce",
+    "Sunrise",
+    "Thistle",
+    "Timber",
+    "Topaz",
+    "Trident",
+    "Valley",
+    "Vantage",
+    "Willow",
 ]
 DESCRIPTIONS = {
     "Logistics": "Regional freight and warehousing. Runs depots in several states.",
@@ -71,26 +178,158 @@ DESCRIPTIONS = {
     "Construction": "Builders and contractors working project by project.",
 }
 FIRST_NAMES = [
-    "Dana", "Marcus", "Priya", "Owen", "Sofia", "Jamal", "Elena", "Theo", "Aisha", "Ben", "Carmen", "Diego",
-    "Grace", "Hiro", "Ines", "Jonah", "Kara", "Liam", "Maya", "Nate", "Olivia", "Pablo", "Quinn", "Rosa",
-    "Sam", "Tara", "Umar", "Vera", "Wes", "Yara", "Zoe", "Alex", "Bianca", "Caleb", "Dev", "Erin", "Felix",
-    "Gemma", "Hannah", "Ivan", "Jade", "Kofi", "Lena", "Mateo", "Nora", "Omar", "Paige", "Ravi", "Selin",
-    "Toby", "Uma", "Victor", "Wren", "Ximena", "Yusuf", "Zara", "Amir", "Chloe", "Ethan", "Leah", "Noah",
-    "Ruth", "Simone", "Tomas",
+    "Dana",
+    "Marcus",
+    "Priya",
+    "Owen",
+    "Sofia",
+    "Jamal",
+    "Elena",
+    "Theo",
+    "Aisha",
+    "Ben",
+    "Carmen",
+    "Diego",
+    "Grace",
+    "Hiro",
+    "Ines",
+    "Jonah",
+    "Kara",
+    "Liam",
+    "Maya",
+    "Nate",
+    "Olivia",
+    "Pablo",
+    "Quinn",
+    "Rosa",
+    "Sam",
+    "Tara",
+    "Umar",
+    "Vera",
+    "Wes",
+    "Yara",
+    "Zoe",
+    "Alex",
+    "Bianca",
+    "Caleb",
+    "Dev",
+    "Erin",
+    "Felix",
+    "Gemma",
+    "Hannah",
+    "Ivan",
+    "Jade",
+    "Kofi",
+    "Lena",
+    "Mateo",
+    "Nora",
+    "Omar",
+    "Paige",
+    "Ravi",
+    "Selin",
+    "Toby",
+    "Uma",
+    "Victor",
+    "Wren",
+    "Ximena",
+    "Yusuf",
+    "Zara",
+    "Amir",
+    "Chloe",
+    "Ethan",
+    "Leah",
+    "Noah",
+    "Ruth",
+    "Simone",
+    "Tomas",
 ]
 LAST_NAMES = [
-    "Ortiz", "Chen", "Patel", "Brennan", "Rossi", "Okafor", "Novak", "Fischer", "Haddad", "Kim", "Lopez",
-    "Silva", "Murphy", "Tanaka", "Moreau", "Abrams", "Larsen", "Walsh", "Iyer", "Cohen", "Bauer", "Duarte",
-    "Ellison", "Fontaine", "Gallagher", "Hughes", "Ibrahim", "Jensen", "Kowalski", "Lindqvist", "Mendes",
-    "Nakamura", "O'Neill", "Petrov", "Quintero", "Ramirez", "Sato", "Thompson", "Usman", "Vargas", "Whitaker",
-    "Xu", "Yilmaz", "Zimmer", "Adler", "Bishop", "Castro", "Dawson", "Esposito", "Ford", "Grant", "Holm",
-    "Ivers", "Joshi", "Keller", "Lam", "Marsh", "Nguyen", "Osei", "Price", "Reyes", "Stone", "Torres", "Vance",
+    "Ortiz",
+    "Chen",
+    "Patel",
+    "Brennan",
+    "Rossi",
+    "Okafor",
+    "Novak",
+    "Fischer",
+    "Haddad",
+    "Kim",
+    "Lopez",
+    "Silva",
+    "Murphy",
+    "Tanaka",
+    "Moreau",
+    "Abrams",
+    "Larsen",
+    "Walsh",
+    "Iyer",
+    "Cohen",
+    "Bauer",
+    "Duarte",
+    "Ellison",
+    "Fontaine",
+    "Gallagher",
+    "Hughes",
+    "Ibrahim",
+    "Jensen",
+    "Kowalski",
+    "Lindqvist",
+    "Mendes",
+    "Nakamura",
+    "O'Neill",
+    "Petrov",
+    "Quintero",
+    "Ramirez",
+    "Sato",
+    "Thompson",
+    "Usman",
+    "Vargas",
+    "Whitaker",
+    "Xu",
+    "Yilmaz",
+    "Zimmer",
+    "Adler",
+    "Bishop",
+    "Castro",
+    "Dawson",
+    "Esposito",
+    "Ford",
+    "Grant",
+    "Holm",
+    "Ivers",
+    "Joshi",
+    "Keller",
+    "Lam",
+    "Marsh",
+    "Nguyen",
+    "Osei",
+    "Price",
+    "Reyes",
+    "Stone",
+    "Torres",
+    "Vance",
 ]
 JOB_TITLES = [
-    "Head of Operations", "Operations Manager", "IT Director", "CFO", "Finance Manager", "Procurement Lead",
-    "COO", "CEO", "Head of Sales", "Sales Operations Manager", "Customer Success Lead", "Office Manager",
-    "Systems Administrator", "VP of Engineering", "Head of Finance", "Regional Manager", "Project Manager",
-    "Data Analyst", "Head of People", "Purchasing Manager",
+    "Head of Operations",
+    "Operations Manager",
+    "IT Director",
+    "CFO",
+    "Finance Manager",
+    "Procurement Lead",
+    "COO",
+    "CEO",
+    "Head of Sales",
+    "Sales Operations Manager",
+    "Customer Success Lead",
+    "Office Manager",
+    "Systems Administrator",
+    "VP of Engineering",
+    "Head of Finance",
+    "Regional Manager",
+    "Project Manager",
+    "Data Analyst",
+    "Head of People",
+    "Purchasing Manager",
 ]
 SUBSCRIPTIONS = [
     ("platform subscription", 18_000, 150_000),
@@ -158,7 +397,20 @@ TASKS = [
     "Share the training schedule",
 ]
 SITES = ["Denver", "Austin", "Boston", "Chicago", "Seattle", "Atlanta", "Phoenix", "Portland", "Columbus", "Raleigh"]
-MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+MONTH_NAMES = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 AREA_CODES = ["212", "312", "415", "512", "617", "303", "206", "404", "602", "919", "614", "503"]
 
 
@@ -235,7 +487,9 @@ class Builder:
     def at(self, day: date, rng_time: bool = True) -> datetime:
         """A working-hours time on a day, never later than now."""
         if rng_time:
-            moment = datetime.combine(day, time(self.rng.randint(8, 17), self.rng.choice((0, 10, 15, 20, 30, 40, 45, 50))))
+            moment = datetime.combine(
+                day, time(self.rng.randint(8, 17), self.rng.choice((0, 10, 15, 20, 30, 40, 45, 50)))
+            )
         else:
             moment = datetime.combine(day, time(9, 0))
         latest = self.now - timedelta(minutes=10)
@@ -453,7 +707,7 @@ class Builder:
         if closed_on is not None:
             days[-1] = span
         previous = created
-        for i, (from_stage, to_stage) in enumerate(zip(path, path[1:])):
+        for i, (from_stage, to_stage) in enumerate(pairwise(path)):
             day = start + timedelta(days=days[i])
             moment = max(self.at(min(day, self.today)), previous + timedelta(minutes=5))
             moment = min(moment, self.now - timedelta(minutes=5))
@@ -556,15 +810,29 @@ class Builder:
         for _ in range(scale.follow_ups_today):
             add(self.logged(day=self.days_ago(self.rng.randint(1, 6)), follow_up=self.today))
         for _ in range(scale.follow_ups_soon):
-            add(self.logged(day=self.days_ago(self.rng.randint(0, 6)), follow_up=self.today + timedelta(days=self.rng.randint(1, 7))))
+            add(
+                self.logged(
+                    day=self.days_ago(self.rng.randint(0, 6)),
+                    follow_up=self.today + timedelta(days=self.rng.randint(1, 7)),
+                )
+            )
         for _ in range(scale.overdue):
-            add(self.logged(day=self.days_ago(self.rng.randint(8, 20)), follow_up=self.days_ago(self.rng.randint(1, 7))))
+            add(
+                self.logged(day=self.days_ago(self.rng.randint(8, 20)), follow_up=self.days_ago(self.rng.randint(1, 7)))
+            )
         for _ in range(scale.later):
-            add(self.logged(day=self.days_ago(self.rng.randint(0, 10)), follow_up=self.today + timedelta(days=self.rng.randint(9, 40))))
+            add(
+                self.logged(
+                    day=self.days_ago(self.rng.randint(0, 10)),
+                    follow_up=self.today + timedelta(days=self.rng.randint(9, 40)),
+                )
+            )
         for _ in range(scale.done):
             day = self.days_ago(self.rng.randint(10, 300))
             add(self.logged(day=day, follow_up=day + timedelta(days=self.rng.randint(2, 9)), done=True))
-        plain = scale.logged - (scale.follow_ups_today + scale.follow_ups_soon + scale.overdue + scale.later + scale.done)
+        plain = scale.logged - (
+            scale.follow_ups_today + scale.follow_ups_soon + scale.overdue + scale.later + scale.done
+        )
         for _ in range(plain):
             # More activity recently, as in a real CRM.
             ago = int(self.rng.triangular(0, 365, 0))

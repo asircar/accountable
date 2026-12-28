@@ -60,17 +60,12 @@ export function nextSort(current: TableParams, key: string): Pick<TableParams, '
 
 export function useTableParams(defaults: TableDefaults, prefix = '') {
   const [searchParams, setSearchParams] = useSearchParams();
-  const params = useMemo(
-    () => readTableParams(searchParams, defaults, prefix),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [searchParams, defaults.sort, defaults.dir, prefix],
-  );
+  const params = useMemo(() => readTableParams(searchParams, defaults, prefix), [searchParams, defaults, prefix]);
   const update = useCallback(
     (changes: Partial<TableParams>, replace = false) => {
       setSearchParams((current) => writeTableParams(current, changes, defaults, prefix), { replace });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [setSearchParams, defaults.sort, defaults.dir, prefix],
+    [setSearchParams, defaults, prefix],
   );
   return {
     params,

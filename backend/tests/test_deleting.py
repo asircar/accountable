@@ -36,7 +36,16 @@ def world(make, client):
     make.activity(contact_id=lee["id"], description="Lee note")
     make.activity(deal_id=big["id"], description="Big note")
     make.activity(deal_id=theirs["id"], description="Theirs note")
-    return {"acme": acme, "other": other, "dana": dana, "lee": lee, "sam": sam, "big": big, "small": small, "theirs": theirs}
+    return {
+        "acme": acme,
+        "other": other,
+        "dana": dana,
+        "lee": lee,
+        "sam": sam,
+        "big": big,
+        "small": small,
+        "theirs": theirs,
+    }
 
 
 def test_the_delete_counts(client, world):

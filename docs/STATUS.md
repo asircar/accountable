@@ -1,10 +1,10 @@
 # Status
 
-The MVP is built, following all eight phases of `docs/changes/mvp/plan.md`, and `npm test` passes. The Test stage comes next: checking it by hand, as a salesperson would.
+The MVP is built, following all eight phases of `docs/changes/mvp/plan.md`, and `npm run check` passes. The Test stage comes next: checking it by hand, as a salesperson would.
 
 ## Install once
 
-Accountable needs two programs, installed once.
+Accountable needs two programs, installed once. Checking changes to the code needs a third.
 
 1. **Node.js 24 or later.** Download the LTS version from https://nodejs.org and run the installer. To check it, open a new terminal and type `node --version`.
 2. **uv**, which runs the Python backend.
@@ -12,6 +12,10 @@ Accountable needs two programs, installed once.
    - Windows, in PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
    Then open a new terminal, so it can find uv.
+3. **gitleaks**, which looks for secrets in the code. Only `npm run check` and `npm run check:quick` need it.
+   - Mac: `brew install gitleaks`
+   - Windows: `winget install Gitleaks.Gitleaks`
+   - Linux: download it from https://github.com/gitleaks/gitleaks/releases
 
 ## Run it
 
@@ -20,6 +24,8 @@ In a terminal, in the `accountable` folder:
 - `npm run dev` starts Accountable and opens it in the browser at http://localhost:5173. The first time, it installs everything else it needs, which takes a few minutes and needs the internet. After that it works offline. Press Ctrl+C to stop it.
 - `npm run seed` resets the data to the sample data. Everything you've changed is lost.
 - `npm test` runs every test: Vitest, then pytest, then Playwright in Google Chrome. It takes about three minutes. All three run even when one fails, the summary at the end says how each went, and the command fails if any test failed. The tests use their own database and ports, so they never change your data, and they can run while `npm run dev` is running.
+- `npm run check` checks the code's formatting, lint rules, complexity and types, looks for secrets, then runs every test. It takes about three minutes. `npm run check:quick` leaves out the end-to-end tests and takes about 20 seconds.
+- `npm run format` fixes the formatting.
 
 Your data is kept in `data/accountable.db`. If you start Accountable with no database there, it makes one with the sample data.
 
@@ -38,11 +44,12 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 - Build, phase 6: the pipeline board. Cards move with the mouse or the keyboard, the totals change straight away, a refused move puts the card back, and winning a deal says when its contact becomes a customer.
 - Build, phase 7: the dashboard, as in mockup 2: headline figures, the revenue line, deals won, the pipeline bar, the funnel, follow-ups and recent activity.
 - Build, phase 8: axe-core checks on every screen and dialog, a run-through with the keyboard alone, a test with the network blocked, and a timing test with the large data set (every screen opened in under 510 ms).
-- Build, after the MVP: `npm test` runs through `scripts/test.mjs`, which runs all three suites even when one fails and exits with 1 if any test failed. A test left as `.only` now fails the run. `AGENTS.md` says to run `npm test` before calling work done.
+- Build, after the MVP: `npm test` runs through `scripts/run.mjs` (`scripts/test.mjs` until the checks were added), which runs all three suites even when one fails and exits with 1 if any test failed. A test left as `.only` now fails the run. `AGENTS.md` says to run `npm test` before calling work done.
 - Build, checked against mockup 2: the dashboard and pipeline screenshotted with Playwright at 1440 pixels wide beside the mockup, and their elements measured. The pipeline already matched. On the dashboard, both charts now count up their axes in round steps as the mockup does ($0, $100K, $200K rather than $90K, $180K), with the mockup's margins and plot heights, and the revenue gridlines run on under this month's label. The funnel's label column and percentage pills, and the follow-up circles (20px, inside the 24px button WCAG 2.2 needs), are the mockup's sizes too.
 - Harness, the docs: `intent.md` and `plan.md` moved into `docs/changes/mvp/`, unchanged. `docs/spec.md` now describes the whole product as it is: the problem from the intent at the top, the requirements and design, and the 13 concerns at the end, with the same IDs, section numbers and concern numbers the code cites. It also takes in what was only in the plan, the review fixes and this file's notes, and was checked against the code and corrected where the two differed. `AGENTS.md` says to read `docs/spec.md` first and only the current branch's `docs/changes/<branch name>/`. `docs/REVIEW.md` flags code that `docs/spec.md` doesn't describe.
 - Fix, links inside sentences: on Dec 21, 2026, `npm test` failed 3 end-to-end tests (`accessibility.spec.ts:8`, `dashboard.spec.ts:11`, `shell.spec.ts:23`) on axe-core's `link-in-text-block`, for "Email with Zoe Ivers" in recent activity. axe counts a link as inside a sentence when the text around it is longer than the link, and the sample data is dated relative to today, so it failed only on days a short name came up. Links were coloured, not underlined, and colour alone can't do it here (spec 2.7). Links inside a sentence are now underlined in `global.css`: recent activity, follow-ups, "On deal: …" on timelines, the line under a page's title, and paragraphs. axe passed the ones beside `--ink-muted` text only because the two colours are equally light. A new test in `accessibility.spec.ts` makes records with short names, so axe sees the problem on any date, and checks the underline on the links axe can't judge. It failed before the fix and passes after it.
 - Harness, the standards: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it.
+- Harness, the checks: `npm run check`, `npm run check:quick` and `npm run format`, described in `docs/spec.md` (section 2.6). What they found is fixed in the code, with no rule turned off. The one exception, agreed on Dec 28, 2026: `jsx-a11y/no-autofocus` allows the 4 `autoFocus` lines inside dialogs, each with a comment that says why. Unit test coverage went from under 80% to about 99% of the frontend's statements, and is 97% for the backend. A card on the pipeline is now a `div` rather than an `article`, because an `article` can't act as a button, and the end-to-end tests find cards by `data-deal-id`. Otherwise the app looks and behaves as it did. Three end-to-end tests were at fault and are fixed. The one that deletes Northgate Logistics expected "1 deals" on dates when the sample data gives it just one. The one for the Back button sometimes read a row before the next page had arrived. The timing test counted the time Playwright took to fill the search box, and once went over its 1-second limit, which hasn't changed.
 
 ## Notes from the build
 
@@ -52,6 +59,14 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 - Other differences from mockup 2 that were kept: follow-ups say "Overdue" or "Today" under the date, as DASH-6 asks; body text is 16px, as spec 2.7 says, where the mockup uses 15px; a card's close date is 11px rather than 11.5px, so a "Late" pill, the date and the initials fit on one line; and cards sit 2px in from their column's edge, so the keyboard focus ring isn't cut off.
 - Every API route commits its transaction before it replies, through `TRANSACTION` in `backend/app/db.py`. FastAPI's default ends a dependency after the reply, which let the browser's next request read data from before the save; a test now fails if any route uses the database another way.
 - pytest prints one warning, that Starlette's test client would rather use the newer `httpx2` package. It doesn't affect the tests.
+
+## Known bugs
+
+Found while adding the checks. All were there before, and none is fixed yet.
+
+- Search boxes can lose typing. A space typed just before a pause is dropped, so "dana", a pause, then "ortiz" searches for "danaortiz". A letter typed just as a search starts can be dropped too.
+- When a card is moved with the keyboard into a column that has cards, a screen reader can hear a place one further down than the card's own, such as "position 2 of 3" for a card that then drops at position 1 (PIPE-4).
+- In the deal form's main contact picker, and in an organization picker that can be emptied, the remove and show buttons share an id, so a screen reader reads the wrong name for the second. The remove button also opens the list.
 
 ## Review findings
 

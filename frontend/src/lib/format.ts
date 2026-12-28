@@ -7,7 +7,12 @@
 
 const DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const DATE_NO_YEAR = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const WEEKDAY_DATE = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+const WEEKDAY_DATE = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
 const TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short' });
 const MONTH_LONG = new Intl.DateTimeFormat('en-US', { month: 'long' });
@@ -15,7 +20,7 @@ const MONTH_YEAR = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'nume
 
 /** Newer browsers put a narrow no-break space before AM and PM. Plain spaces read the same and copy better. */
 function plainSpaces(text: string): string {
-  return text.replace(/[  ]/g, ' ');
+  return text.replace(/[\u202f\u00a0]/g, ' ');
 }
 
 /** "2026-11-24" as a local calendar date. */
@@ -28,7 +33,10 @@ export function parseDate(iso: string): Date {
 export function parseDateTime(iso: string): Date {
   const [datePart, timePart = '00:00:00'] = iso.split('T');
   const [year, month, day] = datePart.split('-').map(Number);
-  const [hour, minute, second] = timePart.replace(/(Z|[+-]\d\d:?\d\d)$/, '').split(':').map(Number);
+  const [hour, minute, second] = timePart
+    .replace(/(Z|[+-]\d\d:?\d\d)$/, '')
+    .split(':')
+    .map(Number);
   return new Date(year, month - 1, day, hour || 0, minute || 0, Math.floor(second || 0));
 }
 

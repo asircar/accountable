@@ -2,7 +2,18 @@
 // the server does the searching.
 
 import { useMemo, useState } from 'react';
-import { Button, ComboBox, FieldError, Group, Input, Label, ListBox, ListBoxItem, Popover, useFilter } from 'react-aria-components';
+import {
+  Button,
+  ComboBox,
+  FieldError,
+  Group,
+  Input,
+  Label,
+  ListBox,
+  ListBoxItem,
+  Popover,
+  useFilter,
+} from 'react-aria-components';
 import { useOrganizationSearch } from '../api/organizations';
 import { useDebounced } from '../lib/useDebounced';
 import { Icon } from './Icon';
@@ -18,14 +29,12 @@ export function OrganizationPicker({
   error,
   label = 'Organization',
   optional = false,
-  autoFocus,
 }: {
   value: Picked | null;
   onChange: (value: Picked | null) => void;
   error?: string;
   label?: string;
   optional?: boolean;
-  autoFocus?: boolean;
 }) {
   // React Aria keeps the text in the field; this follows it to search with.
   const [input, setInput] = useState(value?.name ?? '');
@@ -60,7 +69,6 @@ export function OrganizationPicker({
       }}
       allowsEmptyCollection
       isInvalid={!!error}
-      autoFocus={autoFocus}
     >
       <Label>
         {label}
@@ -81,7 +89,9 @@ export function OrganizationPicker({
       <Popover className="popover">
         <ListBox
           className="listbox"
-          renderEmptyState={() => <div className="listbox-empty">{searching ? 'Searching…' : 'No organizations match.'}</div>}
+          renderEmptyState={() => (
+            <div className="listbox-empty">{searching ? 'Searching…' : 'No organizations match.'}</div>
+          )}
         >
           {(item: { id: number; name: string; sub: string | null }) => (
             <ListBoxItem id={item.id} className="listbox-item" textValue={item.name}>

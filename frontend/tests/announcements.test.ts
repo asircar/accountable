@@ -32,11 +32,15 @@ const columns = columnsFrom([make(1, 'proposal'), make(2, 'proposal'), make(3, '
 
 describe('what a screen reader hears during a move (PIPE-4)', () => {
   it('says where a card is when it is picked up', () => {
-    expect(pickedUp('Northgate renewal', placeOf(columns, 2, null)!)).toBe('Picked up Northgate renewal. Proposal, position 2 of 3.');
+    expect(pickedUp('Northgate renewal', placeOf(columns, 2, null)!)).toBe(
+      'Picked up Northgate renewal. Proposal, position 2 of 3.',
+    );
   });
 
   it('says where it is after each arrow key, in its own column', () => {
-    expect(movedTo('Northgate renewal', placeOf(columns, 1, cardId(3))!)).toBe('Northgate renewal: Proposal, position 3 of 3.');
+    expect(movedTo('Northgate renewal', placeOf(columns, 1, cardId(3))!)).toBe(
+      'Northgate renewal: Proposal, position 3 of 3.',
+    );
   });
 
   it('says where it will go in another column, before and after the board moves it', () => {
@@ -47,7 +51,9 @@ describe('what a screen reader hears during a move (PIPE-4)', () => {
   });
 
   it('says where it was dropped, or that the move was cancelled', () => {
-    expect(dropped('Northgate renewal', { stage: 'won', position: 1, of: 7 })).toBe('Dropped Northgate renewal in Won, position 1 of 7.');
+    expect(dropped('Northgate renewal', { stage: 'won', position: 1, of: 7 })).toBe(
+      'Dropped Northgate renewal in Won, position 1 of 7.',
+    );
     expect(cancelled('Northgate renewal', { stage: 'proposal', position: 2, of: 3 })).toBe(
       "Moving Northgate renewal was cancelled. It's back in Proposal, position 2 of 3.",
     );

@@ -1,7 +1,12 @@
 // Form fields. Plain inputs for text, and React Aria for the select, combo box and
 // date fields, which come with keyboard support and the en-US formats built in.
 
-import { CalendarDate, CalendarDateTime, parseDate as parseCalendarDate, parseDateTime as parseCalendarDateTime } from '@internationalized/date';
+import {
+  CalendarDate,
+  CalendarDateTime,
+  parseDate as parseCalendarDate,
+  parseDateTime as parseCalendarDateTime,
+} from '@internationalized/date';
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import {
   Button,
@@ -60,7 +65,12 @@ export function FieldShell({
   );
 }
 
-type TextProps = InputHTMLAttributes<HTMLInputElement> & { label: string; optional?: boolean; error?: string; hint?: string };
+type TextProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  optional?: boolean;
+  error?: string;
+  hint?: string;
+};
 
 export const TextField = forwardRef<HTMLInputElement, TextProps>(function TextField(
   { label, optional, error, hint, id, ...input },
@@ -186,6 +196,24 @@ function CalendarPopover() {
   );
 }
 
+/** Null when there's no date, or when it can't be read as one. */
+function toCalendarDate(value: string | null): CalendarDate | null {
+  try {
+    return value ? parseCalendarDate(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The same for a date and time, to the minute. */
+function toCalendarDateTime(value: string | null): CalendarDateTime | null {
+  try {
+    return value ? parseCalendarDateTime(value.slice(0, 16)) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A date field. Typed as 11/24/2026, the usual US form for typing (plan, risk 13). */
 export function DateField({
   label,
@@ -200,16 +228,10 @@ export function DateField({
   error?: string;
   isDisabled?: boolean;
 }) {
-  let parsed: CalendarDate | null = null;
-  try {
-    parsed = value ? parseCalendarDate(value) : null;
-  } catch {
-    parsed = null;
-  }
   return (
     <DatePicker
       className="field"
-      value={parsed}
+      value={toCalendarDate(value)}
       onChange={(next) => onChange(next ? next.toString() : null)}
       isInvalid={!!error}
       isDisabled={isDisabled}
@@ -217,7 +239,9 @@ export function DateField({
     >
       <Label>{label}</Label>
       <Group className="date-group">
-        <DateInput className="date-input">{(segment) => <DateSegment segment={segment} className="date-segment" />}</DateInput>
+        <DateInput className="date-input">
+          {(segment) => <DateSegment segment={segment} className="date-segment" />}
+        </DateInput>
         <Button className="icon-btn" aria-label="Open the calendar">
           <Icon name="calendar" size={16} />
         </Button>
@@ -240,16 +264,10 @@ export function DateTimeField({
   onChange: (value: string | null) => void;
   error?: string;
 }) {
-  let parsed: CalendarDateTime | null = null;
-  try {
-    parsed = value ? parseCalendarDateTime(value.slice(0, 16)) : null;
-  } catch {
-    parsed = null;
-  }
   return (
     <DatePicker
       className="field"
-      value={parsed}
+      value={toCalendarDateTime(value)}
       granularity="minute"
       onChange={(next) => onChange(next ? `${next.toString().slice(0, 16)}:00` : null)}
       isInvalid={!!error}
@@ -257,7 +275,9 @@ export function DateTimeField({
     >
       <Label>{label}</Label>
       <Group className="date-group">
-        <DateInput className="date-input">{(segment) => <DateSegment segment={segment} className="date-segment" />}</DateInput>
+        <DateInput className="date-input">
+          {(segment) => <DateSegment segment={segment} className="date-segment" />}
+        </DateInput>
         <Button className="icon-btn" aria-label="Open the calendar">
           <Icon name="calendar" size={16} />
         </Button>
@@ -269,7 +289,15 @@ export function DateTimeField({
 }
 
 /** The Save and Cancel buttons at the bottom of a form. */
-export function FormActions({ saving, label = 'Save', onCancel }: { saving: boolean; label?: string; onCancel: () => void }) {
+export function FormActions({
+  saving,
+  label = 'Save',
+  onCancel,
+}: {
+  saving: boolean;
+  label?: string;
+  onCancel: () => void;
+}) {
   return (
     <div className="dialog-actions">
       <button type="button" className="btn quiet" onClick={onCancel}>

@@ -86,7 +86,9 @@ def test_a_column_is_renumbered_after_100_drops_into_the_same_gap(client, make, 
 def test_a_move_to_another_column_applies_the_stage_rules(client, make):
     org = make.org()
     dana = make.contact(name="Dana Ortiz", organization_id=org["id"], status="qualified")
-    deal = make.deal(name="Northgate renewal", organization_id=org["id"], main_contact_id=dana["id"], stage="negotiation")
+    deal = make.deal(
+        name="Northgate renewal", organization_id=org["id"], main_contact_id=dana["id"], stage="negotiation"
+    )
     moved = move(client, deal, "won").json()
     assert (moved["stage"], moved["probability"], moved["close_date"]) == ("won", 100, TODAY.isoformat())
     assert moved["furthest_stage"] == "won"
@@ -117,7 +119,9 @@ def test_unknown_or_wrong_neighbours_are_refused(client, make):
     # Not next to each other: B is between A and C, so the board was out of date.
     stale = move(client, other, "proposal", after=a, before=c)
     assert stale.status_code == 422
-    assert stale.json()["errors"]["position"] == "The cards around the drop have moved. Refresh the board and try again."
+    assert (
+        stale.json()["errors"]["position"] == "The cards around the drop have moved. Refresh the board and try again."
+    )
     assert move(client, other, "proposal", after=a).status_code == 422
     assert column(client, "proposal") == ["A", "B", "C"]
 

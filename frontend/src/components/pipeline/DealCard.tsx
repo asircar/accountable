@@ -63,20 +63,24 @@ export const DealCard = memo(function DealCard({
     }
     listeners?.onKeyDown?.(event);
   };
-  const className = ['card', card.is_late ? 'is-late' : '', isPlaceholder ? 'is-placeholder' : ''].filter(Boolean).join(' ');
+  const className = ['card', card.is_late ? 'is-late' : '', isPlaceholder ? 'is-placeholder' : '']
+    .filter(Boolean)
+    .join(' ');
   return (
-    <article
+    <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={className}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       onKeyDown={onKeyDown}
       onClick={() => onOpen(card.id)}
       data-deal-id={card.id}
     >
       <CardView card={card} />
-    </article>
+    </div>
   );
 });
 

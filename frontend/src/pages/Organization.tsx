@@ -22,31 +22,30 @@ export function OrganizationPage() {
   const dealsTable = useTableParams(DEALS, 'd_');
   const contacts = useOrganizationContacts(id, contactsTable.params);
   const deals = useOrganizationDeals(id, dealsTable.params);
-  const editors = useRecordEditors({
+  const { dialogs, editOrganization, addContact, editContact, addDeal, editDeal, confirmDelete } = useRecordEditors({
     leaveTo: (target) => (target.kind === 'organization' && target.id === id ? '/organizations' : null),
   });
   const contactCols = useMemo(
     () =>
       contactColumns({
         showOrganization: false,
-        onEdit: editors.editContact,
-        onDelete: (c) => editors.confirmDelete({ kind: 'contact', id: c.id, name: c.name }),
+        onEdit: editContact,
+        onDelete: (c) => confirmDelete({ kind: 'contact', id: c.id, name: c.name }),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [editContact, confirmDelete],
   );
   const dealCols = useMemo(
     () =>
       dealColumns({
         showOrganization: false,
-        onEdit: editors.editDeal,
-        onDelete: (d) => editors.confirmDelete({ kind: 'deal', id: d.id, name: d.name }),
+        onEdit: editDeal,
+        onDelete: (d) => confirmDelete({ kind: 'deal', id: d.id, name: d.name }),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [editDeal, confirmDelete],
   );
 
-  if (!org.data) return <RecordStates error={org.error} isLoading={org.isLoading} noun="organization" listPath="/organizations" />;
+  if (!org.data)
+    return <RecordStates error={org.error} isLoading={org.isLoading} noun="organization" listPath="/organizations" />;
   const o = org.data;
   const picked = { id: o.id, name: o.name };
 
@@ -69,11 +68,15 @@ export function OrganizationPage() {
         }
         actions={
           <>
-            <button type="button" className="btn" onClick={() => editors.editOrganization(o)}>
+            <button type="button" className="btn" onClick={() => editOrganization(o)}>
               <Icon name="edit" size={16} />
               Edit
             </button>
-            <button type="button" className="btn" onClick={() => editors.confirmDelete({ kind: 'organization', id: o.id, name: o.name })}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => confirmDelete({ kind: 'organization', id: o.id, name: o.name })}
+            >
               <Icon name="trash" size={16} />
               Delete
             </button>
@@ -132,7 +135,7 @@ export function OrganizationPage() {
           heading={
             <div className="panel-head">
               <h2>Contacts</h2>
-              <button type="button" className="btn quiet small" onClick={() => editors.addContact(picked)}>
+              <button type="button" className="btn quiet small" onClick={() => addContact(picked)}>
                 <Icon name="plus" size={14} />
                 Add contact
               </button>
@@ -155,7 +158,7 @@ export function OrganizationPage() {
           heading={
             <div className="panel-head">
               <h2>Deals</h2>
-              <button type="button" className="btn quiet small" onClick={() => editors.addDeal({ organization: picked })}>
+              <button type="button" className="btn quiet small" onClick={() => addDeal({ organization: picked })}>
                 <Icon name="plus" size={14} />
                 Add deal
               </button>
@@ -163,7 +166,7 @@ export function OrganizationPage() {
           }
         />
       </div>
-      {editors.dialogs}
+      {dialogs}
     </>
   );
 }

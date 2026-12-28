@@ -171,14 +171,17 @@ Browser  --->  Vite dev server (localhost:5173)  --- /api/* --->  FastAPI (local
 
 ```
 package.json            root scripts; frontend/ and e2e/ are npm workspaces
-pyproject.toml, uv.lock the backend's Python project
+pyproject.toml, uv.lock the backend's Python project, with the settings for its checks
+eslint.config.js        the lint rules for the frontend
+gitleaks-files.toml     lets the scan of the files on disk pass over .env
 .python-version         3.12, so uv fetches that version on the first run
 scripts/
   dev.mjs               npm run dev: checks, installs, starts both servers
   checks.mjs            the Node.js and uv checks, their messages, the port check,
                         the settings read from the environment, and the commands that
                         differ on Windows, kept apart from dev.mjs so they can be tested
-  test.mjs, suites.mjs  npm test: runs the three suites in turn and sums them up
+  run.mjs, suites.mjs   npm test, npm run check and npm run check:quick: the list of
+                        checks, run in turn and summed up
   *.test.mjs            Vitest tests for the scripts
 backend/
   app/
@@ -196,6 +199,7 @@ frontend/
   index.html, vite.config.ts, tsconfig.json
                         the page, the dev server (its port, and /api passed on to the
                         backend) and the Vitest settings
+  .prettierrc.yaml      the formatting
   public/               the favicon
   src/
     main.tsx, App.tsx   providers and routes
@@ -205,7 +209,8 @@ frontend/
                         OrganizationPicker, ContactPicker, StageBadge, StatusBadge,
                         LatePill, Money, DateText, Toast and smaller pieces
     components/dashboard/  the dashboard's panels and charts
-    components/pipeline/   the board, its columns and cards, and what a screen reader hears
+    components/pipeline/   the board, its columns and cards, where the arrow keys move a
+                        card, and what a screen reader hears
     pages/              Dashboard, Organizations, Organization, Contacts, Contact, Deals,
                         Deal, Pipeline, NotFound
     lib/                format.ts (money and dates), stages.ts, board.ts (the board's
@@ -355,10 +360,18 @@ Popular libraries, as the stack asks, chosen so the keyboard and accessibility r
   6. Shows both servers' output with a label on each line, and stops both on Ctrl+C, when the tests stop it, or when either server stops by itself. On Windows it runs `npm` through the shell, stops the servers with `taskkill /T /F` and opens the browser with `start`.
 
   Both servers listen on `127.0.0.1`, so only this computer can reach them.
-- `npm test` runs `scripts/test.mjs`: Vitest (frontend and scripts), then pytest (backend), then Playwright (end to end). A suite that fails doesn't stop the ones after it. The summary at the end says how each suite went and how long it took, and the command exits with 1 if any test failed. Ctrl+C stops the running suite, and the ones after it show as not run. A test left as `.only` fails the run (Vitest's `allowOnly: false`, Playwright's `forbidOnly`).
+- `npm test` runs `scripts/run.mjs`: Vitest (frontend and scripts), then pytest (backend), then Playwright (end to end). A suite that fails doesn't stop the ones after it. The summary at the end says how each suite went and how long it took, and the command exits with 1 if any test failed. Ctrl+C stops the running suite, and the ones after it show as not run. A test left as `.only` fails the run (Vitest's `allowOnly: false`, Playwright's `forbidOnly`). So does unit test coverage under 80%: Vitest measures `frontend/src` (statements, branches, functions and lines, each on its own) and pytest measures `backend/app` (statements and branches together).
+- `npm run check` runs these in the same way, then everything `npm test` runs:
+  1. Prettier, ESLint and tsc on the frontend. ESLint uses the recommended rules for JavaScript, TypeScript, React Hooks and accessibility, and its warnings fail too.
+  2. `ruff format`, `ruff check` and ty on the backend.
+  3. gitleaks three times: on the git history of every branch, on what's staged for the next commit, and on the files on disk. Only the last allows secrets, and only in the `.env` at the root of the repo, which git ignores.
+
+  ESLint and ruff both fail a function with a cyclomatic complexity over 15. If gitleaks isn't installed, its checks fail and say how to install it.
+- `npm run check:quick` runs the same checks without Playwright.
+- `npm run format` fixes the formatting, with Prettier and `ruff format`.
 - `npm run seed` runs `uv run python -m backend.app.seed`, which empties the database and loads the sample data.
 
-`dev.mjs` reads four settings from the environment, so the end-to-end tests start the app the same way the salesperson does: `ACCOUNTABLE_DATABASE` (the database file), `ACCOUNTABLE_BACKEND_PORT` (8000 by default), `ACCOUNTABLE_FRONTEND_PORT` (5173) and `ACCOUNTABLE_OPEN_BROWSER` (on by default; `0`, `false` or `no` turns it off). `frontend/` also has `build` and `typecheck` scripts, which none of the commands above use.
+`dev.mjs` reads four settings from the environment, so the end-to-end tests start the app the same way the salesperson does: `ACCOUNTABLE_DATABASE` (the database file), `ACCOUNTABLE_BACKEND_PORT` (8000 by default), `ACCOUNTABLE_FRONTEND_PORT` (5173) and `ACCOUNTABLE_OPEN_BROWSER` (on by default; `0`, `false` or `no` turns it off). `frontend/` also has a `build` script, which none of the commands above use.
 
 The database is `data/accountable.db`. Tests use their own file in a temporary folder and their own ports (5180 and 8010, and 5181 and 8011 for a second copy in the restart test), so they never touch the salesperson's data and can run while `npm run dev` is running.
 
@@ -453,6 +466,8 @@ Mockup 2 shows the dashboard and the pipeline. The other screens follow its styl
 | Keyboard, contrast, formatting, offline (GEN-9 to GEN-12, 2.9) | end-to-end runs with the keyboard alone, axe-core on every screen and dialog, a test with short names that checks links inside sentences on any date, Vitest for the formatting functions, and a test with the network blocked |
 | Speed (GEN-7) | an end-to-end test that times each screen with the large data set, and a pytest guard that each reply with the large data set takes under 300 ms |
 | The look (2.7, 2.8) | Playwright screenshots of the dashboard and pipeline at 1440 by 900, compared by eye with mockup 2 |
+
+Vitest also shows each page, table, form and dialog in jsdom with made-up replies from the server, which covers what's hard to cause end to end, such as a server that can't be reached.
 
 Every end-to-end test fails on a browser console error, apart from a refusal the test causes on purpose, and runs axe-core on each screen it opens. The Playwright tests use the installed Google Chrome, one at a time with no retries, at 1440 by 900. They start their own backend and frontend on their own ports, with their own database in a temporary folder (or the one in `ACCOUNTABLE_E2E_DATABASE`). The backend tests give each test its own database and fix today at Nov 25, 2026 unless a test sets another date. Vitest runs in the America/Los_Angeles time zone, so dates are tested west of UTC.
 

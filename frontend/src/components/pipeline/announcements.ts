@@ -32,7 +32,11 @@ export function parseColumnId(id: string | number | null | undefined): Stage | n
  * Where the moving card is, or will be, when it's over `overId`: a card or a
  * column. Works whether or not the board has already moved it there.
  */
-export function placeOf(columns: Columns, activeId: number, overId: string | null): { stage: Stage; position: number; of: number } | null {
+export function placeOf(
+  columns: Columns,
+  activeId: number,
+  overId: string | null,
+): { stage: Stage; position: number; of: number } | null {
   const active = findCard(columns, activeId);
   if (!active) return null;
   let stage: Stage | null = parseColumnId(overId);

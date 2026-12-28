@@ -24,7 +24,9 @@ export function useOrganizationSearch(search: string) {
   return useQuery({
     queryKey: ['organizations', 'search', search],
     queryFn: ({ signal }) =>
-      api<Page<Organization>>(`/organizations?${new URLSearchParams({ search, page_size: '20', sort: 'name' })}`, { signal }),
+      api<Page<Organization>>(`/organizations?${new URLSearchParams({ search, page_size: '20', sort: 'name' })}`, {
+        signal,
+      }),
     placeholderData: keepPreviousData,
   });
 }

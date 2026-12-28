@@ -68,7 +68,13 @@ export function TablePanel<T extends RowData & { id: number }>({
             compact={compact}
           />
           {isLoading && !data ? <p className="loading-line">Loading {noun}…</p> : null}
-          <Pager page={params.page} pageSize={data?.page_size ?? 25} total={data?.total ?? 0} onPage={onPage} label={title} />
+          <Pager
+            page={params.page}
+            pageSize={data?.page_size ?? 25}
+            total={data?.total ?? 0}
+            onPage={onPage}
+            label={title}
+          />
         </>
       )}
     </section>

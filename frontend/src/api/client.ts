@@ -12,12 +12,32 @@ export class ApiError extends Error {
   }
 }
 
-export const OFFLINE_MESSAGE = "Accountable can't reach its server. Check that npm run dev is still running, then try again.";
+export const OFFLINE_MESSAGE =
+  "Accountable can't reach its server. Check that npm run dev is still running, then try again.";
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  let response: Response;
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+/** What the server sends with an error: one message, or one for each field. */
+interface ErrorReply {
+  detail?: string;
+  errors?: Record<string, string>;
+}
+
+export async function api<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  const response = await send(path, init);
+  if (response.status === 204) return undefined as T;
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) throw replyError(response.status, payload);
+  return payload as T;
+}
+
+async function send(path: string, init: RequestOptions): Promise<Response> {
   try {
-    response = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method: init.method ?? 'GET',
       headers: init.body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -27,17 +47,15 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(0, OFFLINE_MESSAGE);
   }
-  if (response.status === 204) return undefined as T;
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    const fieldErrors: Record<string, string> = payload?.errors ?? {};
-    const message =
-      payload?.detail ??
-      Object.values(fieldErrors)[0] ??
-      (response.status >= 500 ? "Something went wrong on the server, so that wasn't saved." : 'That didn\'t work.');
-    throw new ApiError(response.status, message, fieldErrors);
-  }
-  return payload as T;
+}
+
+function replyError(status: number, reply: ErrorReply | null): ApiError {
+  const fieldErrors = reply?.errors ?? {};
+  const message =
+    reply?.detail ??
+    Object.values(fieldErrors)[0] ??
+    (status >= 500 ? "Something went wrong on the server, so that wasn't saved." : "That didn't work.");
+  return new ApiError(status, message, fieldErrors);
 }
 
 /** A short message for anything that went wrong. */

@@ -55,7 +55,9 @@ export function Timeline({ owner }: { owner: TimelineOwner }) {
           The timeline couldn't be loaded. Refresh the page to try again.
         </p>
       ) : null}
-      {timeline.isSuccess && entries.length === 0 ? <p className="loading-line">Nothing has happened here yet.</p> : null}
+      {timeline.isSuccess && entries.length === 0 ? (
+        <p className="loading-line">Nothing has happened here yet.</p>
+      ) : null}
       <ol className="timeline" aria-label="Timeline entries">
         {entries.map((entry) => (
           <Entry
@@ -79,7 +81,11 @@ export function Timeline({ owner }: { owner: TimelineOwner }) {
         </button>
       ) : null}
 
-      <RecordDialog title={`Edit ${editing ? kindName(editing.kind).toLowerCase() : 'activity'}`} isOpen={editing !== null} onClose={() => setEditing(null)}>
+      <RecordDialog
+        title={`Edit ${editing ? kindName(editing.kind).toLowerCase() : 'activity'}`}
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+      >
         {editing ? (
           <ActivityForm
             owner={owner}

@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Query, Response
 from sqlalchemy import ColumnElement, Connection, and_, delete, insert, or_, select, update
 
 from backend.app import clock
-from backend.app.db import activities, TRANSACTION, contacts, deals
+from backend.app.db import TRANSACTION, activities, contacts, deals
 from backend.app.rules import LOGGED_KINDS, NotFound, RuleError, follow_up_state
 from backend.app.schemas import ActivityIn, Timeline, TimelineEntry
 
@@ -59,27 +59,23 @@ def timeline(conn: Connection, where: ColumnElement[bool], before: str | None) -
     if before:
         when, ident = _parse_cursor(before)
         query = query.where(or_(a.c.occurred_at < when, and_(a.c.occurred_at == when, a.c.id < ident)))
-    rows = conn.execute(
-        query.order_by(a.c.occurred_at.desc(), a.c.id.desc()).limit(TIMELINE_PAGE + 1)
-    ).mappings().all()
+    rows = conn.execute(query.order_by(a.c.occurred_at.desc(), a.c.id.desc()).limit(TIMELINE_PAGE + 1)).mappings().all()
     items = [to_entry(row) for row in rows[:TIMELINE_PAGE]]
     next_before = _cursor(items[-1]) if len(rows) > TIMELINE_PAGE else None
     return {"items": items, "next_before": next_before}
 
 
-@router.get("/deals/{deal_id}/timeline")
-def deal_timeline(
-    deal_id: int, before: str | None = Query(None), conn: Connection = TRANSACTION
-) -> Timeline:
+@router.get("/deals/{deal_id}/timeline", response_model=Timeline)
+def deal_timeline(deal_id: int, before: str | None = Query(None), conn: Connection = TRANSACTION) -> dict[str, Any]:
     if conn.scalar(select(deals.c.id).where(deals.c.id == deal_id)) is None:
         raise NotFound("deal")
     return timeline(conn, a.c.deal_id == deal_id, before)
 
 
-@router.get("/contacts/{contact_id}/timeline")
+@router.get("/contacts/{contact_id}/timeline", response_model=Timeline)
 def contact_timeline(
     contact_id: int, before: str | None = Query(None), conn: Connection = TRANSACTION
-) -> Timeline:
+) -> dict[str, Any]:
     """Their own activities, plus the activities and stage changes of the deals
     they're the main contact for now (ACT-4, concern 4)."""
     if conn.scalar(select(contacts.c.id).where(contacts.c.id == contact_id)) is None:
@@ -93,8 +89,8 @@ def _clean_description(value: str | None) -> str | None:
     return value or None
 
 
-@router.post("/activities", status_code=201)
-def create_activity(body: ActivityIn, conn: Connection = TRANSACTION) -> TimelineEntry:
+@router.post("/activities", status_code=201, response_model=TimelineEntry)
+def create_activity(body: ActivityIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     errors: dict[str, str] = {}
     if body.kind not in LOGGED_KINDS:
         errors["kind"] = "Choose note, call or email."
@@ -112,7 +108,8 @@ def create_activity(body: ActivityIn, conn: Connection = TRANSACTION) -> Timelin
         raise RuleError(errors)
     now = clock.now()
     new_id = conn.execute(
-        insert(a).values(
+        insert(a)
+        .values(
             kind=body.kind,
             contact_id=body.contact_id,
             deal_id=body.deal_id,
@@ -123,7 +120,8 @@ def create_activity(body: ActivityIn, conn: Connection = TRANSACTION) -> Timelin
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(a.c.id)
+    ).scalar_one()
     return get_entry(conn, new_id)
 
 
@@ -136,8 +134,8 @@ def _logged(conn: Connection, activity_id: int, action: str) -> dict[str, Any]:
     return dict(current)
 
 
-@router.patch("/activities/{activity_id}")
-def update_activity(activity_id: int, body: ActivityIn, conn: Connection = TRANSACTION) -> TimelineEntry:
+@router.patch("/activities/{activity_id}", response_model=TimelineEntry)
+def update_activity(activity_id: int, body: ActivityIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     _logged(conn, activity_id, "edited")
     sent = body.model_dump(exclude_unset=True)
     values: dict[str, Any] = {}

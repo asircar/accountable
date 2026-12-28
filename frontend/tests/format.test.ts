@@ -45,6 +45,11 @@ describe('dates and times, US style (GEN-10)', () => {
     expect(formatDateTime('2026-03-08T02:30:00')).toMatch(/^Mar 8, 2026, /);
   });
 
+  it('keeps the clock time as it is when there is an offset', () => {
+    expect(formatDateTime('2026-11-24T15:30:00Z')).toBe('Nov 24, 2026, 3:30 PM');
+    expect(formatDateTime('2026-11-24T15:30:00.250+05:30')).toBe('Nov 24, 2026, 3:30 PM');
+  });
+
   it('adds days across a month end and a daylight saving change', () => {
     expect(addDaysISO('2026-11-25', 30)).toBe('2026-12-25');
     expect(addDaysISO('2026-03-07', 1)).toBe('2026-03-08');
@@ -71,6 +76,7 @@ describe('money (GEN-11)', () => {
     expect(formatMoneyShort(15_000_000)).toBe('$150K');
     expect(formatMoneyShort(90_000)).toBe('$900');
     expect(formatMoneyShort(0)).toBe('$0');
+    expect(formatMoneyShort(-1_250_000)).toBe('-$12.5K');
   });
 
   it('turns typed dollars into cents exactly', () => {
@@ -98,6 +104,7 @@ describe('small helpers', () => {
     expect(initials('Dana Ortiz')).toBe('DO');
     expect(initials('Cher')).toBe('C');
     expect(initials('Mary Ann de Silva')).toBe('MS');
+    expect(initials(null)).toBe('');
     expect(plural(1, 'contact')).toBe('1 contact');
     expect(plural(3, 'activity', 'activities')).toBe('3 activities');
     expect(plural(1200, 'deal')).toBe('1,200 deals');

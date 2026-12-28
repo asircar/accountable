@@ -8,7 +8,13 @@ import { stageOf } from '../../lib/stages';
 
 const ROW = 52;
 
-function FunnelTip({ active, payload }: { active?: boolean; payload?: { payload: { name: string; valueCents: number; count: number } }[] }) {
+function FunnelTip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: { payload: { name: string; valueCents: number; count: number } }[];
+}) {
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
@@ -49,7 +55,11 @@ export function Funnel({ data }: { data: Dashboard }) {
               <div className="val">
                 {formatMoney(r.valueCents)}
                 <small>{plural(r.count, 'deal')}</small>
-                {r.share !== null ? <span className="visually-hidden">, {formatPercent(r.share * 100)} went on from the stage before</span> : null}
+                {r.share !== null ? (
+                  <span className="visually-hidden">
+                    , {formatPercent(r.share * 100)} went on from the stage before
+                  </span>
+                ) : null}
               </div>
             </li>
           ))}
@@ -58,7 +68,14 @@ export function Funnel({ data }: { data: Dashboard }) {
           <ResponsiveContainer width="100%" height={rows.length * ROW}>
             <FunnelChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
               <Tooltip content={<FunnelTip />} isAnimationActive={false} />
-              <RechartsFunnel dataKey="value" data={rows} isAnimationActive={false} lastShapeType="rectangle" stroke="#fff" strokeWidth={3}>
+              <RechartsFunnel
+                dataKey="value"
+                data={rows}
+                isAnimationActive={false}
+                lastShapeType="rectangle"
+                stroke="#fff"
+                strokeWidth={3}
+              >
                 {rows.map((r) => (
                   <Cell key={r.stage} fill={r.fill} />
                 ))}

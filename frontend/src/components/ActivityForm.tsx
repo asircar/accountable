@@ -77,7 +77,9 @@ export function ActivityForm({
       follow_up_date: values.follow_up_date,
     };
     try {
-      const saved = activity ? await update.mutateAsync({ id: activity.id, values: body }) : await log.mutateAsync(body);
+      const saved = activity
+        ? await update.mutateAsync({ id: activity.id, values: body })
+        : await log.mutateAsync(body);
       if (!activity) reset(blank());
       onSaved?.(saved);
     } catch (error) {
@@ -93,7 +95,12 @@ export function ActivityForm({
   });
 
   return (
-    <form className={activity ? 'form' : 'form log-form'} onSubmit={submit} noValidate aria-label={activity ? 'Edit activity' : 'Log an activity'}>
+    <form
+      className={activity ? 'form' : 'form log-form'}
+      onSubmit={submit}
+      noValidate
+      aria-label={activity ? 'Edit activity' : 'Log an activity'}
+    >
       {formError ? (
         <p className="form-error" role="alert">
           {formError}
@@ -103,7 +110,13 @@ export function ActivityForm({
         control={control}
         name="kind"
         render={({ field }) => (
-          <RadioGroup className="segmented kind-picker" aria-label="Type" orientation="horizontal" value={field.value} onChange={field.onChange}>
+          <RadioGroup
+            className="segmented kind-picker"
+            aria-label="Type"
+            orientation="horizontal"
+            value={field.value}
+            onChange={field.onChange}
+          >
             {KINDS.map((k) => (
               <Radio key={k.key} value={k.key}>
                 <Icon name={k.key} size={15} />
@@ -124,7 +137,12 @@ export function ActivityForm({
           control={control}
           name="occurred_at"
           render={({ field, fieldState }) => (
-            <DateTimeField label="When" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+            <DateTimeField
+              label="When"
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+            />
           )}
         />
         <Controller
@@ -132,7 +150,12 @@ export function ActivityForm({
           name="follow_up_date"
           render={({ field, fieldState }) => (
             <div className="follow-up-field">
-              <DateField label="Follow up by (optional)" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+              <DateField
+                label="Follow up by (optional)"
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
               {field.value ? (
                 <button type="button" className="btn quiet small" onClick={() => field.onChange(null)}>
                   No follow-up

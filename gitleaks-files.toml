@@ -1,0 +1,10 @@
+# For the scan of the files on disk, where the git-ignored .env may hold real
+# secrets. It isn't named .gitleaks.toml because gitleaks loads that by itself,
+# and the scans of the git history and of what's staged must not allow a .env.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "the .env at the repo root"
+paths = ['''^\.env$''']

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import Connection, and_, case, or_, select, update
 
 from backend.app import clock
@@ -27,8 +28,8 @@ d = deals
 STALE = "The cards around the drop have moved. Refresh the board and try again."
 
 
-@router.get("/pipeline")
-def pipeline(conn: Connection = TRANSACTION) -> Pipeline:
+@router.get("/pipeline", response_model=Pipeline)
+def pipeline(conn: Connection = TRANSACTION) -> dict[str, Any]:
     """Every open deal, plus won and lost deals closed in the last 30 days, in column order."""
     today = clock.today()
     since = today - timedelta(days=CLOSED_WINDOW_DAYS)
@@ -62,8 +63,8 @@ def renumber(conn: Connection, stage: str, leave_out: int) -> None:
         conn.execute(update(d).where(d.c.id == deal_id).values(position=float(number)))
 
 
-@router.post("/deals/{deal_id}/move")
-def move_deal(deal_id: int, body: MoveIn, conn: Connection = TRANSACTION) -> DealSaved:
+@router.post("/deals/{deal_id}/move", response_model=DealSaved)
+def move_deal(deal_id: int, body: MoveIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     """Changes a deal's stage and place in one step. `after_id` is the card that ends
     up just above it, `before_id` the card just below; either can be left out at the
     end of a column. A move is allowed even when the deal has no organization (plan,
@@ -74,7 +75,7 @@ def move_deal(deal_id: int, body: MoveIn, conn: Connection = TRANSACTION) -> Dea
     current = dict(current)
     stage = body.stage
 
-    def place() -> float:
+    def place() -> float | None:
         above = _neighbour_position(conn, body.after_id, deal_id, stage)
         below = _neighbour_position(conn, body.before_id, deal_id, stage)
         if above is not None and below is not None and above >= below:

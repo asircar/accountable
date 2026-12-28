@@ -4,7 +4,6 @@
 
 import {
   closestCenter,
-  closestCorners,
   DndContext,
   DragOverlay,
   getFirstCollision,
@@ -21,12 +20,10 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
-  type DroppableContainer,
-  type KeyboardCoordinateGetter,
   type UniqueIdentifier,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../../api/client';
 import { useMoveDeal } from '../../api/pipeline';
@@ -47,57 +44,7 @@ import {
 } from './announcements';
 import { Column } from './Column';
 import { CardView } from './DealCard';
-
-const ARROWS: string[] = [KeyboardCode.Down, KeyboardCode.Right, KeyboardCode.Up, KeyboardCode.Left];
-
-/**
- * Where the arrow keys move a picked-up card: up and down to the card above or
- * below, left and right to the nearest card in the next column, or to an empty
- * column. Based on dnd-kit's own example for several lists.
- */
-const coordinateGetter: KeyboardCoordinateGetter = (event, { context: { active, droppableRects, droppableContainers, collisionRect, over } }) => {
-  if (!ARROWS.includes(event.code)) return undefined;
-  event.preventDefault();
-  if (!active || !collisionRect) return undefined;
-  const candidates: DroppableContainer[] = [];
-  droppableContainers.getEnabled().forEach((entry) => {
-    if (!entry || entry.disabled) return;
-    const rect = droppableRects.get(entry.id);
-    if (!rect) return;
-    const data = entry.data.current as { type?: string; children?: string[] } | undefined;
-    // A column with cards in it is reached through its cards.
-    if (data?.type === 'container' && (data.children?.length ?? 0) > 0) return;
-    switch (event.code) {
-      case KeyboardCode.Down:
-        if (collisionRect.top < rect.top && Math.abs(collisionRect.left - rect.left) < rect.width / 2) candidates.push(entry);
-        break;
-      case KeyboardCode.Up:
-        if (collisionRect.top > rect.top && Math.abs(collisionRect.left - rect.left) < rect.width / 2) candidates.push(entry);
-        break;
-      case KeyboardCode.Left:
-        if (collisionRect.left >= rect.left + rect.width) candidates.push(entry);
-        break;
-      case KeyboardCode.Right:
-        if (collisionRect.left + collisionRect.width <= rect.left) candidates.push(entry);
-        break;
-    }
-  });
-  const collisions = closestCorners({
-    active,
-    collisionRect,
-    droppableRects,
-    droppableContainers: candidates,
-    pointerCoordinates: null,
-  });
-  let closest = getFirstCollision(collisions, 'id');
-  if (closest === over?.id && collisions.length > 1) closest = collisions[1].id;
-  if (closest == null) return undefined;
-  const target = droppableContainers.get(closest);
-  const rect = target?.rect.current;
-  if (!target || !rect) return undefined;
-  if ((target.data.current as { type?: string } | undefined)?.type === 'container') return { x: rect.left + 12, y: rect.top + 12 };
-  return { x: rect.left, y: rect.top };
-};
+import { coordinateGetter } from './keyboardMoves';
 
 export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: Stage) => void }) {
   const navigate = useNavigate();
@@ -108,42 +55,54 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
   const [activeId, setActiveId] = useState<number | null>(null);
   const [origin, setOrigin] = useState<{ stage: Stage; index: number } | null>(null);
   const columns = dragColumns ?? serverColumns;
-  const columnsRef = useRef(columns);
-  columnsRef.current = columns;
+  // The board as the drag in progress has it. dnd-kit asks for the announcement
+  // before React has drawn a move, so the state above would be a step behind.
+  const draggedColumns = useRef(serverColumns);
   const lastOver = useRef<UniqueIdentifier | null>(null);
   const justDragged = useRef(false);
+  const refocusTimers = useRef<number[]>([]);
+  useEffect(() => () => refocusTimers.current.forEach((timer) => window.clearTimeout(timer)), []);
   const totals = useMemo(() => boardTotals(columns), [columns]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter,
-      keyboardCodes: { start: [KeyboardCode.Space], cancel: [KeyboardCode.Esc], end: [KeyboardCode.Space, KeyboardCode.Enter] },
+      keyboardCodes: {
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space, KeyboardCode.Enter],
+      },
     }),
   );
 
+  const showDrag = (next: Columns) => {
+    draggedColumns.current = next;
+    setDragColumns(next);
+  };
+
   const nameOf = (id: UniqueIdentifier) => {
     const deal = parseCardId(id);
-    const at = deal === null ? null : findCard(columnsRef.current, deal);
-    return at ? columnsRef.current[at.stage][at.index].name : 'the deal';
+    const at = deal === null ? null : findCard(draggedColumns.current, deal);
+    return at ? draggedColumns.current[at.stage][at.index].name : 'the deal';
   };
 
   const announcements: Announcements = {
     onDragStart: ({ active }) => {
       const id = parseCardId(active.id);
-      const place = id === null ? null : placeOf(columnsRef.current, id, null);
+      const place = id === null ? null : placeOf(draggedColumns.current, id, null);
       return place ? pickedUp(nameOf(active.id), place) : undefined;
     },
     onDragOver: ({ active, over }) => {
       // Picking a card up puts it over itself; "Picked up" has already said where it is.
       if (!over || over.id === active.id) return undefined;
       const id = parseCardId(active.id);
-      const place = id === null ? null : placeOf(columnsRef.current, id, String(over.id));
+      const place = id === null ? null : placeOf(draggedColumns.current, id, String(over.id));
       return place ? movedTo(nameOf(active.id), place) : undefined;
     },
     onDragEnd: ({ active, over }) => {
       const id = parseCardId(active.id);
-      const place = id === null ? null : placeOf(columnsRef.current, id, over ? String(over.id) : null);
+      const place = id === null ? null : placeOf(draggedColumns.current, id, over ? String(over.id) : null);
       return place ? dropped(nameOf(active.id), place) : undefined;
     },
     onDragCancel: ({ active }) => {
@@ -153,31 +112,39 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
     },
   };
 
-  /** Finds the card or empty column under the pointer, preferring cards. */
-  const collisionDetection: CollisionDetection = useCallback((args) => {
-    const pointer = pointerWithin(args);
-    const hits = pointer.length > 0 ? pointer : rectIntersection(args);
-    let overId = getFirstCollision(hits, 'id');
-    if (overId != null) {
-      const stage = parseColumnId(overId);
-      if (stage && columnsRef.current[stage].length > 0) {
-        const inColumn = new Set(columnsRef.current[stage].map((c) => cardId(c.id)));
-        overId =
-          closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => inColumn.has(String(c.id))) })[0]?.id ??
-          overId;
+  /**
+   * Finds the card or empty column under the pointer, preferring cards. dnd-kit
+   * calls it while it renders, so it goes by the columns being drawn.
+   */
+  const collisionDetection: CollisionDetection = useCallback(
+    (args) => {
+      const pointer = pointerWithin(args);
+      const hits = pointer.length > 0 ? pointer : rectIntersection(args);
+      let overId = getFirstCollision(hits, 'id');
+      if (overId != null) {
+        const stage = parseColumnId(overId);
+        if (stage && columns[stage].length > 0) {
+          const inColumn = new Set(columns[stage].map((c) => cardId(c.id)));
+          overId =
+            closestCenter({
+              ...args,
+              droppableContainers: args.droppableContainers.filter((c) => inColumn.has(String(c.id))),
+            })[0]?.id ?? overId;
+        }
+        lastOver.current = overId;
+        return [{ id: overId }];
       }
-      lastOver.current = overId;
-      return [{ id: overId }];
-    }
-    return lastOver.current ? [{ id: lastOver.current }] : [];
-  }, []);
+      return lastOver.current ? [{ id: lastOver.current }] : [];
+    },
+    [columns],
+  );
 
   const stageOfTarget = (id: UniqueIdentifier | undefined): Stage | null => {
     if (id === undefined) return null;
     const column = parseColumnId(id);
     if (column) return column;
     const deal = parseCardId(id);
-    return deal === null ? null : (findCard(columnsRef.current, deal)?.stage ?? null);
+    return deal === null ? null : (findCard(draggedColumns.current, deal)?.stage ?? null);
   };
 
   const onDragStart = ({ active }: DragStartEvent) => {
@@ -185,34 +152,33 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
     if (id === null) return;
     setActiveId(id);
     setOrigin(findCard(serverColumns, id));
-    setDragColumns(serverColumns);
+    showDrag(serverColumns);
   };
 
   const onDragOver = ({ active, over }: DragOverEvent) => {
     const id = parseCardId(active.id);
     const toStage = stageOfTarget(over?.id);
-    const current = id === null ? null : findCard(columnsRef.current, id);
+    const current = id === null ? null : findCard(draggedColumns.current, id);
     if (id === null || !toStage || !current || current.stage === toStage) return;
-    const target = columnsRef.current[toStage];
+    const target = draggedColumns.current[toStage];
     const overDeal = parseCardId(over?.id);
     let index = target.length;
     if (overDeal !== null) {
       const overIndex = target.findIndex((c) => c.id === overDeal);
       const below =
-        over && active.rect.current.translated && active.rect.current.translated.top > over.rect.top + over.rect.height / 2;
+        over &&
+        active.rect.current.translated &&
+        active.rect.current.translated.top > over.rect.top + over.rect.height / 2;
       index = overIndex + (below ? 1 : 0);
     }
-    const next = moveCard(columnsRef.current, id, toStage, index, pipeline.today);
-    columnsRef.current = next;
-    setDragColumns(next);
+    showDrag(moveCard(draggedColumns.current, id, toStage, index, pipeline.today));
   };
 
   const refocus = (id: number, activatorEvent: Event | null) => {
     // Only after a keyboard move: a mouse user's focus stays where it was.
     if (activatorEvent && 'pointerType' in activatorEvent) return;
-    const focus = () => document.querySelector<HTMLElement>(`article[data-deal-id="${id}"]`)?.focus();
-    window.setTimeout(focus, 0);
-    window.setTimeout(focus, 250);
+    const focus = () => document.querySelector<HTMLElement>(`[data-deal-id="${id}"]`)?.focus();
+    refocusTimers.current = [window.setTimeout(focus, 0), window.setTimeout(focus, 250)];
   };
 
   const finish = () => {
@@ -227,7 +193,7 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
     const id = parseCardId(active.id);
     // The card is drawn again in its new column, so focus goes back to it there.
     if (id !== null) refocus(id, activatorEvent);
-    let next = columnsRef.current;
+    let next = draggedColumns.current;
     if (id !== null && over) {
       const at = findCard(next, id);
       const overDeal = parseCardId(over.id);
@@ -257,7 +223,13 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
     );
   };
 
-  const onDragCancel = ({ active, activatorEvent }: { active: { id: UniqueIdentifier }; activatorEvent: Event | null }) => {
+  const onDragCancel = ({
+    active,
+    activatorEvent,
+  }: {
+    active: { id: UniqueIdentifier };
+    activatorEvent: Event | null;
+  }) => {
     finish();
     setDragColumns(null);
     const id = parseCardId(active.id);
@@ -272,10 +244,13 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
     [navigate],
   );
 
-  const activeCard = activeId === null ? null : (() => {
-    const at = findCard(columns, activeId);
-    return at ? columns[at.stage][at.index] : null;
-  })();
+  const activeCard =
+    activeId === null
+      ? null
+      : (() => {
+          const at = findCard(columns, activeId);
+          return at ? columns[at.stage][at.index] : null;
+        })();
   const ghostFor = (stage: Stage): { card: PipelineCard; index: number } | null => {
     if (!activeCard || !origin || origin.stage !== stage) return null;
     const current = findCard(columns, activeCard.id);
@@ -289,13 +264,17 @@ export function Board({ pipeline, onAdd }: { pipeline: Pipeline; onAdd: (stage: 
         <div>
           <div className="label">Open pipeline</div>
           <div className="value" data-testid="board-value">
-            {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(totals.valueCents / 100)}
+            {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
+              totals.valueCents / 100,
+            )}
           </div>
         </div>
         <div>
           <div className="label">Expected revenue</div>
           <div className="value" data-testid="board-expected">
-            {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(totals.expectedCents / 100)}
+            {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
+              totals.expectedCents / 100,
+            )}
           </div>
         </div>
         <div>

@@ -24,7 +24,11 @@ export function DealPage() {
   if (!deal.data) return <RecordStates error={deal.error} isLoading={deal.isLoading} noun="deal" listPath="/deals" />;
   const d = deal.data;
   const open = isOpen(d.stage);
-  const organization = d.organization_id ? <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link> : <NoOrganization />;
+  const organization = d.organization_id ? (
+    <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
+  ) : (
+    <NoOrganization />
+  );
   const contact = d.main_contact_id ? (
     <Link to={`/contacts/${d.main_contact_id}`}>{d.main_contact_name}</Link>
   ) : (
@@ -49,7 +53,11 @@ export function DealPage() {
               <Icon name="edit" size={16} />
               Edit
             </button>
-            <button type="button" className="btn" onClick={() => editors.confirmDelete({ kind: 'deal', id: d.id, name: d.name })}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => editors.confirmDelete({ kind: 'deal', id: d.id, name: d.name })}
+            >
               <Icon name="trash" size={16} />
               Delete
             </button>
@@ -59,7 +67,8 @@ export function DealPage() {
       {d.organization_id === null ? (
         <p className="warning grid" role="note">
           <Icon name="alert" size={18} />
-          This deal's organization was deleted, so it shows No organization. Edit the deal to choose one; saving asks for it.
+          This deal's organization was deleted, so it shows No organization. Edit the deal to choose one; saving asks
+          for it.
         </p>
       ) : null}
       {mainContactMoved(d) ? (
@@ -70,13 +79,22 @@ export function DealPage() {
       ) : null}
       <div className="figures-row">
         <Figure label="Value">{formatMoney(d.value_cents)}</Figure>
-        <Figure label="Probability of close" sub={open ? `Usual for ${stageOf(d.stage).name}: ${stageOf(d.stage).probability}%` : `Always, when ${d.stage}`}>
+        <Figure
+          label="Probability of close"
+          sub={
+            open ? `Usual for ${stageOf(d.stage).name}: ${stageOf(d.stage).probability}%` : `Always, when ${d.stage}`
+          }
+        >
           {formatPercent(d.probability)}
         </Figure>
         <Figure label="Expected revenue" sub={open ? 'Value times probability' : 'Closed deals expect nothing more'}>
           {formatMoney(d.expected_cents)}
         </Figure>
-        <Figure label={open ? 'Expected close date' : 'Close date'} tone={d.is_late ? 'late' : undefined} sub={d.is_late ? <LatePill /> : undefined}>
+        <Figure
+          label={open ? 'Expected close date' : 'Close date'}
+          tone={d.is_late ? 'late' : undefined}
+          sub={d.is_late ? <LatePill /> : undefined}
+        >
           <DateText value={d.close_date} />
         </Figure>
       </div>

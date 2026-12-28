@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,14 +12,14 @@ interface Row {
   city: string;
 }
 const helper = createColumnHelper<typeof tableSetup, Row>();
-const columns = [
+const columns = helper.columns([
   helper.accessor('name', {
     header: 'Name',
     meta: { sortKey: 'name' },
     cell: (info) => <Link to={`/rows/${info.row.original.id}`}>{info.getValue()}</Link>,
   }),
   helper.accessor('city', { header: 'City' }),
-];
+]);
 const rows = [
   { id: 1, name: 'Acme', city: 'Denver' },
   { id: 2, name: 'Brightwave', city: 'Austin' },
@@ -68,6 +68,15 @@ describe('DataTable', () => {
     expect(link).toHaveAttribute('href', '/rows/1');
     onOpen.mockClear();
     await userEvent.click(link);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("doesn't open a row when the click was to select its text", () => {
+    const onOpen = vi.fn();
+    renderWithApp(table({ onOpen }));
+    const city = screen.getByText('Austin');
+    window.getSelection()?.selectAllChildren(city);
+    fireEvent.click(city);
     expect(onOpen).not.toHaveBeenCalled();
   });
 

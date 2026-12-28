@@ -4,18 +4,31 @@ import { Icon } from './Icon';
 const PAUSE_MS = 300;
 
 /** Finds rows as you type, after a short pause (TAB-1). */
-export function SearchBox({ value, onSearch, label }: { value: string; onSearch: (value: string) => void; label: string }) {
-  const [text, setText] = useState(value);
+export function SearchBox({
+  value,
+  onSearch,
+  label,
+}: {
+  value: string;
+  onSearch: (value: string) => void;
+  label: string;
+}) {
   const id = useId();
-  const timer = useRef<number | undefined>(undefined);
-  const latest = useRef(onSearch);
-  latest.current = onSearch;
+  const [text, setText] = useState(value);
+  const [followed, setFollowed] = useState(value);
 
   // Follow the address when it changes from elsewhere, such as the Back button.
-  useEffect(() => {
+  if (value !== followed) {
+    setFollowed(value);
     setText(value);
-  }, [value]);
+  }
 
+  const latestOnSearch = useRef(onSearch);
+  useEffect(() => {
+    latestOnSearch.current = onSearch;
+  }, [onSearch]);
+
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
@@ -31,15 +44,15 @@ export function SearchBox({ value, onSearch, label }: { value: string; onSearch:
         value={text}
         autoComplete="off"
         onChange={(event) => {
-          const next = event.target.value;
-          setText(next);
+          const typed = event.target.value;
+          setText(typed);
           window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => latest.current(next), PAUSE_MS);
+          timer.current = window.setTimeout(() => latestOnSearch.current(typed), PAUSE_MS);
         }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             window.clearTimeout(timer.current);
-            latest.current(text);
+            latestOnSearch.current(text);
           }
         }}
       />

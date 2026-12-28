@@ -1,12 +1,13 @@
-// npm test: runs every test suite in turn (Vitest, then pytest, then
-// Playwright) and ends with a summary. A suite that fails doesn't stop the ones
-// after it, and npm test fails if any of them failed.
+// The start of `npm test`, `npm run check` and `npm run check:quick`: runs each of
+// their checks in turn and ends with a summary. A check that fails doesn't stop
+// the ones after it, and the command fails if any of them failed.
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exitCode, runSuites, summary, testSuites } from './suites.mjs';
+import { exitCode, runChecks, runs, summary } from './suites.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { checks, wording } = runs(process.platform)[process.argv[2]];
 const stop = { requested: false };
 let current = null;
 
@@ -14,7 +15,7 @@ function say(message) {
   process.stdout.write(`${message}\n`);
 }
 
-// Ctrl+C reaches the running suite as well, which stops it; this only keeps the
+// Ctrl+C reaches the running check as well, which stops it; this only keeps the
 // next one from starting. A SIGTERM is sent to this process alone, so it's
 // passed on.
 process.on('SIGINT', () => {
@@ -25,7 +26,7 @@ process.on('SIGTERM', () => {
   current?.kill('SIGTERM');
 });
 
-const results = await runSuites(testSuites(process.platform), {
+const results = await runChecks(checks, {
   cwd: root,
   say,
   stop,
@@ -33,5 +34,5 @@ const results = await runSuites(testSuites(process.platform), {
     current = child;
   },
 });
-say(summary(results));
+say(summary(results, wording));
 process.exitCode = exitCode(results);

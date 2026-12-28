@@ -51,7 +51,9 @@ export function OrganizationForm({
       });
       onSaved(saved);
     } catch (error) {
-      setFormError(showServerErrors(error, setError, { name: 'name', website: 'website', industry: 'industry', notes: 'notes' }));
+      setFormError(
+        showServerErrors(error, setError, { name: 'name', website: 'website', industry: 'industry', notes: 'notes' }),
+      );
     }
   });
 
@@ -62,10 +64,17 @@ export function OrganizationForm({
           {formError}
         </p>
       ) : null}
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the dialog as it opens */}
       <TextField label="Name" autoFocus error={errors.name?.message} {...register('name')} />
       <div className="form-row">
         <TextField label="Industry" optional error={errors.industry?.message} {...register('industry')} />
-        <TextField label="Website" optional placeholder="example.com" error={errors.website?.message} {...register('website')} />
+        <TextField
+          label="Website"
+          optional
+          placeholder="example.com"
+          error={errors.website?.message}
+          {...register('website')}
+        />
       </div>
       <TextAreaField label="Notes" optional error={errors.notes?.message} {...register('notes')} />
       <FormActions saving={save.isPending} label={organization ? 'Save' : 'Add organization'} onCancel={onCancel} />

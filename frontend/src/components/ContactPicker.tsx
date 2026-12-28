@@ -2,7 +2,18 @@
 // (DEAL-2), and a deal with no organization can't have one yet.
 
 import { useMemo, useState } from 'react';
-import { Button, ComboBox, FieldError, Group, Input, Label, ListBox, ListBoxItem, Popover, useFilter } from 'react-aria-components';
+import {
+  Button,
+  ComboBox,
+  FieldError,
+  Group,
+  Input,
+  Label,
+  ListBox,
+  ListBoxItem,
+  Popover,
+  useFilter,
+} from 'react-aria-components';
 import { useContactSearch } from '../api/contacts';
 import { useDebounced } from '../lib/useDebounced';
 import { Icon } from './Icon';

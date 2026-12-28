@@ -6,7 +6,7 @@ from the rules rather than a generic one, and a PATCH can send only what changed
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Generic, Literal, TypeVar
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -16,10 +16,8 @@ LoggedKind = Literal["note", "call", "email"]
 Kind = Literal["note", "call", "email", "stage_change"]
 FollowUpState = Literal["overdue", "today", "soon", "later"]
 
-T = TypeVar("T")
 
-
-class Page(BaseModel, Generic[T]):
+class Page[T](BaseModel):
     items: list[T]
     total: int
     page: int

@@ -17,9 +17,12 @@ export function useTimeline(owner: TimelineOwner) {
   return useInfiniteQuery({
     queryKey: ['timeline', owner.kind, owner.id],
     queryFn: ({ pageParam, signal }) =>
-      api<Timeline>(`/${owner.kind}s/${owner.id}/timeline${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`, {
-        signal,
-      }),
+      api<Timeline>(
+        `/${owner.kind}s/${owner.id}/timeline${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`,
+        {
+          signal,
+        },
+      ),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_before,
   });

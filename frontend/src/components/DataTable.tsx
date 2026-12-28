@@ -12,7 +12,7 @@ export interface ColumnInfo {
 }
 
 export const tableSetup = tableFeatures({ columnMeta: {} as ColumnInfo });
-export type Column<T extends RowData> = ColumnDef<typeof tableSetup, T, any>;
+export type Column<T extends RowData> = ColumnDef<typeof tableSetup, T>;
 
 export function DataTable<T extends RowData & { id: number }>({
   caption,
@@ -66,7 +66,11 @@ export function DataTable<T extends RowData & { id: number }>({
                         {content}
                         <Icon name={active ? (dir === 'asc' ? 'up' : 'down') : 'sort'} size={13} />
                         <span className="visually-hidden">
-                          {active ? (dir === 'asc' ? ', sorted A to Z or low to high' : ', sorted Z to A or high to low') : ', sort'}
+                          {active
+                            ? dir === 'asc'
+                              ? ', sorted A to Z or low to high'
+                              : ', sorted Z to A or high to low'
+                            : ', sort'}
                         </span>
                       </button>
                     ) : (
@@ -103,7 +107,15 @@ export function DataTable<T extends RowData & { id: number }>({
 }
 
 /** The Edit and Delete buttons at the end of each row (TAB-4). */
-export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }): ReactNode {
+export function RowActions({
+  name,
+  onEdit,
+  onDelete,
+}: {
+  name: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}): ReactNode {
   return (
     <div className="row-actions">
       <button type="button" className="icon-btn" aria-label={`Edit ${name}`} title="Edit" onClick={onEdit}>

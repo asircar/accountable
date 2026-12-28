@@ -18,15 +18,14 @@ export function ContactsPage() {
   const params = { ...table.params, status };
   const query = useContacts(params);
   const navigate = useNavigate();
-  const editors = useRecordEditors();
+  const { addContact, editContact, confirmDelete, dialogs } = useRecordEditors();
   const columns = useMemo(
     () =>
       contactColumns({
-        onEdit: editors.editContact,
-        onDelete: (c) => editors.confirmDelete({ kind: 'contact', id: c.id, name: c.name }),
+        onEdit: editContact,
+        onDelete: (c) => confirmDelete({ kind: 'contact', id: c.id, name: c.name }),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [editContact, confirmDelete],
   );
   const noun = status ? `${statusName(status).toLowerCase()}s` : 'contacts';
   return (
@@ -35,7 +34,7 @@ export function ContactsPage() {
         title="Contacts"
         sub="The people we deal with: leads, qualified contacts and customers"
         actions={
-          <button type="button" className="btn primary" onClick={() => editors.addContact()}>
+          <button type="button" className="btn primary" onClick={() => addContact()}>
             <Icon name="plus" size={16} />
             Add contact
           </button>
@@ -71,7 +70,7 @@ export function ContactsPage() {
           </RadioGroup>
         }
       />
-      {editors.dialogs}
+      {dialogs}
     </>
   );
 }

@@ -41,7 +41,10 @@ describe("the dashboard's data", () => {
   });
 
   it('puts the chart axes in round steps, with room above the highest value', () => {
-    expect(niceAxis(248_000, 6)).toEqual({ max: 300_000, ticks: [0, 50_000, 100_000, 150_000, 200_000, 250_000, 300_000] });
+    expect(niceAxis(248_000, 6)).toEqual({
+      max: 300_000,
+      ticks: [0, 50_000, 100_000, 150_000, 200_000, 250_000, 300_000],
+    });
     expect(niceAxis(353_000, 6)).toEqual({ max: 400_000, ticks: [0, 100_000, 200_000, 300_000, 400_000] });
     expect(niceAxis(6)).toEqual({ max: 8, ticks: [0, 2, 4, 6, 8] });
     expect(niceAxis(19)).toEqual({ max: 25, ticks: [0, 5, 10, 15, 20, 25] });
@@ -69,6 +72,14 @@ describe("the dashboard's data", () => {
       ['Negotiation', 0, 70],
     ]);
     expect(shares[0].color).toBe('#06D6A0');
+  });
+
+  it('gives every stage a share of 0 when there are no open deals', () => {
+    const shares = stageShares([
+      { stage: 'new', count: 0, value_cents: 0, expected_cents: 0 },
+      { stage: 'qualified', count: 0, value_cents: 0, expected_cents: 0 },
+    ]);
+    expect(shares.map((s) => s.share)).toEqual([0, 0]);
   });
 
   it('groups follow-ups into Overdue, Today and Next 7 days, leaving out empty groups (DASH-6)', () => {

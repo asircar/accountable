@@ -58,14 +58,17 @@ test('Back returns to the same table view (TAB-5)', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByText(/^26–50 of/)).toBeVisible();
+  // The table keeps the last page's rows until the new ones arrive (spec 2.10), so this waits for the right row.
+  const { name } = (await api('/contacts?search=a&sort=organization&dir=asc&page=2')).items[0];
   const firstRow = page.getByRole('table', { name: 'Contacts' }).getByRole('row').nth(1);
-  const name = (await firstRow.getByRole('link').first().textContent())!;
+  await expect(firstRow).toContainText(name);
   await firstRow.getByRole('link').first().click();
   await expect(page).toHaveURL(/\/contacts\/\d+$/);
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/q=a/);
   await expect(page).toHaveURL(/sort=organization/);
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByRole('searchbox', { name: 'Search contacts' })).toHaveValue('a');
-  await expect(page.getByRole('table', { name: 'Contacts' }).getByRole('row').nth(1)).toContainText(name);
+  await expect(firstRow).toContainText(name);
 });

@@ -14,15 +14,14 @@ export function OrganizationsPage() {
   const table = useTableParams(DEFAULTS);
   const query = useOrganizations(table.params);
   const navigate = useNavigate();
-  const editors = useRecordEditors();
+  const { addOrganization, editOrganization, confirmDelete, dialogs } = useRecordEditors();
   const columns = useMemo(
     () =>
       organizationColumns({
-        onEdit: editors.editOrganization,
-        onDelete: (o) => editors.confirmDelete({ kind: 'organization', id: o.id, name: o.name }),
+        onEdit: editOrganization,
+        onDelete: (o) => confirmDelete({ kind: 'organization', id: o.id, name: o.name }),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [editOrganization, confirmDelete],
   );
   return (
     <>
@@ -30,7 +29,7 @@ export function OrganizationsPage() {
         title="Organizations"
         sub="The companies we do business with"
         actions={
-          <button type="button" className="btn primary" onClick={editors.addOrganization}>
+          <button type="button" className="btn primary" onClick={addOrganization}>
             <Icon name="plus" size={16} />
             Add organization
           </button>
@@ -50,7 +49,7 @@ export function OrganizationsPage() {
         onOpen={(o) => navigate(`/organizations/${o.id}`)}
         emptyText="No organizations yet. Add the first one."
       />
-      {editors.dialogs}
+      {dialogs}
     </>
   );
 }

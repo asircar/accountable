@@ -27,7 +27,8 @@ export function organizationQuestion(org: Pick<OrganizationDetail, 'name' | 'con
 
 export function contactQuestion(contact: Pick<ContactDetail, 'name' | 'activity_count' | 'deal_count'>): string {
   const parts: string[] = [];
-  if (contact.activity_count > 0) parts.push(`the ${plural(contact.activity_count, 'activity', 'activities')} logged on them will be deleted`);
+  if (contact.activity_count > 0)
+    parts.push(`the ${plural(contact.activity_count, 'activity', 'activities')} logged on them will be deleted`);
   if (contact.deal_count > 0) {
     parts.push(
       contact.deal_count === 1
@@ -52,7 +53,8 @@ export function activityQuestion(kind: string): string {
 function useDeleteDetails(target: DeleteTarget | null) {
   return useQuery({
     queryKey: [target ? `${target.kind}s` : 'none', target?.id, 'delete-question'],
-    queryFn: ({ signal }) => api<OrganizationDetail | ContactDetail | DealDetail>(`/${target!.kind}s/${target!.id}`, { signal }),
+    queryFn: ({ signal }) =>
+      api<OrganizationDetail | ContactDetail | DealDetail>(`/${target!.kind}s/${target!.id}`, { signal }),
     enabled: target !== null && target.kind !== 'activity',
     staleTime: 0,
     gcTime: 0,
@@ -92,13 +94,16 @@ export function ConfirmDelete({
       onClose={close}
       role="alertdialog"
     >
-      <p className="dialog-text">{question ?? (details.isError ? errorMessage(details.error) : 'Checking what this will change…')}</p>
+      <p className="dialog-text">
+        {question ?? (details.isError ? errorMessage(details.error) : 'Checking what this will change…')}
+      </p>
       {error ? (
         <p className="form-error" role="alert">
           {error}
         </p>
       ) : null}
       <div className="dialog-actions">
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the dialog as it opens */}
         <button type="button" className="btn quiet" onClick={close} autoFocus>
           Cancel
         </button>
