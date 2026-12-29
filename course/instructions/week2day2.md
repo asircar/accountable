@@ -22,6 +22,8 @@ git log --oneline --grep "^Prepare:"
 
 ### The results
 
+If `data/accountable.db` is from your own build, rename it before `npm run seed`. The command is in the README, under [Switching to my version](../../README.md#switching-to-my-version).
+
 ```
 git checkout week2day2-end
 npm run seed
@@ -31,6 +33,10 @@ npm run dev
 `npm run seed` installs anything new the app needs, brings your local database up to date and puts the sample data back, with today's sample products and the sample company. It asks first, because it replaces what's in your local copy: type `yes`.
 
 Open the app, then look at Products in the top bar and Company settings in the menu under your initials. Then see how each feature got there, in `docs/changes/products/` and `docs/changes/company-settings/`: the intent, the plan and the independent review. `docs/STATUS.md` tells the story of each stage. Stop the app with Ctrl+C when you're done.
+
+## Optional extra: AWS AI-DLC
+
+In the optional last lecture of the day, I use Claude Code and AWS's AI-DLC v2 to build Accountable Status, a status page for Accountable. It has its own repo: [ed-donner/accountable-status](https://github.com/ed-donner/accountable-status). Every step and prompt is in its [course/instructions.md](https://github.com/ed-donner/accountable-status/blob/main/course/instructions.md).
 
 ## If you'd rather build it yourself
 
