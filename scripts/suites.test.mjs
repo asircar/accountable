@@ -51,6 +51,12 @@ describe('what each command runs', () => {
     expect(quick.checks).toHaveLength(check.checks.length - 1);
   });
 
+  it('npm run check:commit runs lint, types and the scan of what is staged, but no tests', () => {
+    const { check, 'check:commit': commit } = runs('darwin');
+    expect(commit.checks.map((c) => c.name)).toEqual(['ESLint', 'tsc', 'ruff check', 'ty', 'gitleaks staged']);
+    expect(check.checks).toEqual(expect.arrayContaining(commit.checks));
+  });
+
   it('starts npm through a shell on Windows, and nothing else', () => {
     const { checks } = runs('win32').check;
     expect(checks.filter((c) => c.shell).every((c) => c.command === 'npm')).toBe(true);

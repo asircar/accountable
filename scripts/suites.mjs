@@ -1,5 +1,6 @@
-// The checks behind `npm run check`, `npm run check:quick` and `npm test`, and the
-// code that runs them, kept apart from scripts/run.mjs so they can be tested.
+// The checks behind `npm run check`, `npm run check:quick`, `npm run check:commit`
+// and `npm test`, and the code that runs them, kept apart from scripts/run.mjs so
+// they can be tested.
 // Only what comes with Node.js is used here.
 
 import { spawn } from 'node:child_process';
@@ -12,6 +13,10 @@ const TEST_WORDING = {
 };
 const CHECK_WORDING = { title: 'Check results:', noun: 'checks', onFailure: 'The output above says why.' };
 
+// The formatting is left out because lefthook.yml fixes it first, and the tests
+// because a commit should be quick.
+const COMMIT_CHECKS = ['ESLint', 'tsc', 'ruff check', 'ty', 'gitleaks staged'];
+
 /** What each npm script runs, all taken from the same lists so they can't drift apart. */
 export function runs(platform) {
   const suites = testSuites(platform);
@@ -20,6 +25,7 @@ export function runs(platform) {
     test: { checks: suites, wording: TEST_WORDING },
     check: { checks, wording: CHECK_WORDING },
     'check:quick': { checks: checks.filter((c) => c.name !== 'Playwright'), wording: CHECK_WORDING },
+    'check:commit': { checks: checks.filter((c) => COMMIT_CHECKS.includes(c.name)), wording: CHECK_WORDING },
   };
 }
 

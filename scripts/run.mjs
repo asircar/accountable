@@ -1,6 +1,7 @@
-// The start of `npm test`, `npm run check` and `npm run check:quick`: runs each of
-// their checks in turn and ends with a summary. A check that fails doesn't stop
-// the ones after it, and the command fails if any of them failed.
+// The start of `npm test`, `npm run check`, `npm run check:quick` and
+// `npm run check:commit`: runs each of their checks in turn and ends with a
+// summary. A check that fails doesn't stop the ones after it, and the command
+// fails if any of them failed.
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

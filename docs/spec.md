@@ -175,14 +175,18 @@ pyproject.toml, uv.lock the backend's Python project, with the settings for its 
 eslint.config.js        the lint rules for the frontend
 gitleaks-files.toml     lets the scan of the files on disk pass over .env
 .python-version         3.12, so uv fetches that version on the first run
+lefthook.yml            what runs before each commit
+.claude/
+  settings.json         when Claude Code runs its two hooks
+  hooks/                check-on-stop.mjs and block-env-edits.mjs
 scripts/
   dev.mjs               npm run dev: checks, installs, starts both servers
   checks.mjs            the Node.js and uv checks, their messages, the port check,
                         the settings read from the environment, and the commands that
                         differ on Windows, kept apart from dev.mjs so they can be tested
-  run.mjs, suites.mjs   npm test, npm run check and npm run check:quick: the list of
-                        checks, run in turn and summed up
-  *.test.mjs            Vitest tests for the scripts
+  run.mjs, suites.mjs   npm test, npm run check, npm run check:quick and npm run
+                        check:commit: the list of checks, run in turn and summed up
+  *.test.mjs            Vitest tests for the scripts and the Claude Code hooks
 backend/
   app/
     main.py             FastAPI app, routers, startup (create tables, seed if new),
@@ -368,8 +372,15 @@ Popular libraries, as the stack asks, chosen so the keyboard and accessibility r
 
   ESLint and ruff both fail a function with a cyclomatic complexity over 15. If gitleaks isn't installed, its checks fail and say how to install it.
 - `npm run check:quick` runs the same checks without Playwright.
+- `npm run check:commit` runs ESLint, tsc, `ruff check`, ty and the gitleaks scan of what's staged.
 - `npm run format` fixes the formatting, with Prettier and `ruff format`.
 - `npm run seed` runs `uv run python -m backend.app.seed`, which empties the database and loads the sample data.
+
+Three hooks run checks without being asked:
+
+- **Before each commit**, lefthook formats the staged files with Prettier and `ruff format` and stages the result, then runs `npm run check:commit`. The commit is refused if anything fails. Unstaged changes in a half-staged file are set aside and put back; if the formatter changes the same lines, the commit is refused and the file is left as it was. ESLint, tsc, ruff and ty read all the code on disk, so a mistake in a file that isn't staged also stops the commit.
+- **When Claude Code finishes a turn**, `check-on-stop.mjs` runs `npm run check:quick`. If it fails, Claude gets the output of the checks that failed and keeps working. That happens once a turn: the next time Claude stops, the hook lets it.
+- **Before Claude Code edits a file or runs a shell command**, `block-env-edits.mjs` refuses an edit to a file named `.env`, and any shell command that names it, because it can't tell which commands would change it. It doesn't stop the Read tool, or a program that writes `.env` without the command naming it. If the hook itself fails, the edit or command is refused.
 
 `dev.mjs` reads four settings from the environment, so the end-to-end tests start the app the same way the salesperson does: `ACCOUNTABLE_DATABASE` (the database file), `ACCOUNTABLE_BACKEND_PORT` (8000 by default), `ACCOUNTABLE_FRONTEND_PORT` (5173) and `ACCOUNTABLE_OPEN_BROWSER` (on by default; `0`, `false` or `no` turns it off). `frontend/` also has a `build` script, which none of the commands above use.
 

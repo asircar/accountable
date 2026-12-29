@@ -12,7 +12,7 @@ Accountable needs two programs, installed once. Checking changes to the code nee
    - Windows, in PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
    Then open a new terminal, so it can find uv.
-3. **gitleaks**, which looks for secrets in the code. Only `npm run check` and `npm run check:quick` need it.
+3. **gitleaks**, which looks for secrets in the code. `npm run check`, `npm run check:quick` and every commit need it.
    - Mac: `brew install gitleaks`
    - Windows: `winget install Gitleaks.Gitleaks`
    - Linux: download it from https://github.com/gitleaks/gitleaks/releases
@@ -26,6 +26,7 @@ In a terminal, in the `accountable` folder:
 - `npm test` runs every test: Vitest, then pytest, then Playwright in Google Chrome. It takes about three minutes. All three run even when one fails, the summary at the end says how each went, and the command fails if any test failed. The tests use their own database and ports, so they never change your data, and they can run while `npm run dev` is running.
 - `npm run check` checks the code's formatting, lint rules, complexity and types, looks for secrets, then runs every test. It takes about three minutes. `npm run check:quick` leaves out the end-to-end tests and takes about 20 seconds.
 - `npm run format` fixes the formatting.
+- `git commit` formats the staged files, then checks lint rules, types and secrets, in about 5 seconds. It refuses the commit if a check fails. `npm install` sets this up, and `npm run dev` runs it when it's needed.
 
 Your data is kept in `data/accountable.db`. If you start Accountable with no database there, it makes one with the sample data.
 
@@ -50,6 +51,7 @@ Your data is kept in `data/accountable.db`. If you start Accountable with no dat
 - Fix, links inside sentences: on Dec 21, 2026, `npm test` failed 3 end-to-end tests (`accessibility.spec.ts:8`, `dashboard.spec.ts:11`, `shell.spec.ts:23`) on axe-core's `link-in-text-block`, for "Email with Zoe Ivers" in recent activity. axe counts a link as inside a sentence when the text around it is longer than the link, and the sample data is dated relative to today, so it failed only on days a short name came up. Links were coloured, not underlined, and colour alone can't do it here (spec 2.7). Links inside a sentence are now underlined in `global.css`: recent activity, follow-ups, "On deal: …" on timelines, the line under a page's title, and paragraphs. axe passed the ones beside `--ink-muted` text only because the two colours are equally light. A new test in `accessibility.spec.ts` makes records with short names, so axe sees the problem on any date, and checks the underline on the links axe can't judge. It failed before the fix and passes after it.
 - Harness, the standards: `AGENTS.md` points to `docs/STANDARDS.md`, and `docs/REVIEW.md` has a pass that checks changes against it.
 - Harness, the checks: `npm run check`, `npm run check:quick` and `npm run format`, described in `docs/spec.md` (section 2.6). What they found is fixed in the code, with no rule turned off. The one exception, agreed on Dec 28, 2026: `jsx-a11y/no-autofocus` allows the 4 `autoFocus` lines inside dialogs, each with a comment that says why. Unit test coverage went from under 80% to about 99% of the frontend's statements, and is 97% for the backend. A card on the pipeline is now a `div` rather than an `article`, because an `article` can't act as a button, and the end-to-end tests find cards by `data-deal-id`. Otherwise the app looks and behaves as it did. Three end-to-end tests were at fault and are fixed. The one that deletes Northgate Logistics expected "1 deals" on dates when the sample data gives it just one. The one for the Back button sometimes read a row before the next page had arrived. The timing test counted the time Playwright took to fill the search box, and once went over its 1-second limit, which hasn't changed.
+- Harness, the hooks: a lefthook pre-commit hook, and two Claude Code hooks in `.claude/settings.json`, one that runs `npm run check:quick` at the end of a turn and one that blocks edits to `.env`. They're described in `docs/spec.md` (section 2.6). The commit hook was tested with real commits in a copy of the repo, and the other two in real Claude Code sessions. `scripts/agent-hooks.test.mjs` tests those two as well.
 
 ## Notes from the build
 

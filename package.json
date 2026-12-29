@@ -16,6 +16,7 @@
     "test": "node scripts/run.mjs test",
     "check": "node scripts/run.mjs check",
     "check:quick": "node scripts/run.mjs check:quick",
+    "check:commit": "node scripts/run.mjs check:commit",
     "format": "prettier --write --log-level warn frontend && uv run ruff format backend",
     "seed": "uv run python -m backend.app.seed"
   },
@@ -25,6 +26,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"
@@ -33,5 +35,8 @@
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
     }
+  },
+  "allowScripts": {
+    "lefthook@2.3.3": true
   }
 }

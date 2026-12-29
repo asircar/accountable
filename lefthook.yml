@@ -1,0 +1,15 @@
+# What runs before each commit. npm install puts the hook in .git/hooks.
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: Prettier
+      glob: 'frontend/**'
+      run: npm exec --no -- prettier --write --ignore-unknown --log-level warn {staged_files}
+      stage_fixed: true
+    - name: ruff format
+      glob: 'backend/**.py'
+      run: uv run ruff format --quiet {staged_files}
+      stage_fixed: true
+    - name: lint, types and secrets
+      run: npm run check:commit --silent
