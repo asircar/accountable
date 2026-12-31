@@ -1,5 +1,5 @@
-import { QueryClient, type QueryKey } from '@tanstack/react-query';
-import { describe, expect, it } from 'vitest';
+import { QueryClient, QueryObserver, type QueryKey } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
 import { refreshAfter, refreshAfterDelete } from '../src/api/refresh';
 
 /** What the app holds after looking around: lists, two of each record, and what's shown on their pages. */
@@ -74,6 +74,16 @@ describe('after a delete', () => {
       ['timeline', 'deal', 1],
     ]);
     expect(upToDate()).toEqual([]);
+  });
+
+  it('asks again for a list that was already on its way, which may still have the deleted record', async () => {
+    const queryClient = new QueryClient();
+    const askForDeals = vi.fn().mockResolvedValueOnce(['Deleted deal', 'Other deal']).mockResolvedValue(['Other deal']);
+    const list = new QueryObserver(queryClient, { queryKey: ['deals', 'list'], queryFn: askForDeals });
+    const leave = list.subscribe(() => {});
+    await refreshAfterDelete(queryClient, 'deal', 1);
+    expect(list.getCurrentResult().data).toEqual(['Other deal']);
+    leave();
   });
 });
 

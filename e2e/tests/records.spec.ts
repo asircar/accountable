@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { api, resetData } from '../support/data';
 import { expect, expectAccessible, test } from '../support/checks';
 import { expectToast, pick, row, table } from '../support/ui';
@@ -112,6 +113,32 @@ test("deleting from a record's own page goes back to the list", async ({ page })
   await expect(page).toHaveURL('/deals');
   await expectToast(page, `Deleted ${deal.name}.`);
 });
+
+/** Makes the page's code run six times slower, as on a small or busy computer. */
+async function slowDown(page: Page) {
+  const devTools = await page.context().newCDPSession(page);
+  await devTools.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+}
+
+// Asking for the deleted record again would be a 404, which fails the test as a console error.
+for (const { list, caption } of [
+  { list: '/organizations', caption: 'Organizations' },
+  { list: '/contacts', caption: 'Contacts' },
+  { list: '/deals', caption: 'Deals' },
+]) {
+  test(`${caption}: on a slow computer, a record deleted from its own page is gone from the list`, async ({ page }) => {
+    const record = (await api(list)).items[0];
+    await page.goto(`${list}/${record.id}`);
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Delete' });
+    await expect(confirm).toBeEnabled();
+    await slowDown(page);
+    await confirm.click();
+    await expectToast(page, `Deleted ${record.name}.`);
+    await expect(table(page, caption).getByRole('row').nth(1)).toBeVisible();
+    await expect(row(page, caption, record.name)).toHaveCount(0);
+  });
+}
 
 test("a record that doesn't exist says so", async ({ page, browserConsole }) => {
   browserConsole.allowRefusal(404);

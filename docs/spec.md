@@ -353,7 +353,7 @@ Popular libraries, as the stack asks, chosen so the keyboard and accessibility r
 
 **Dates** from the API are read as calendar dates, never as midnight UTC, so they don't move a day in time zones west of UTC.
 
-**After a change**, TanStack Query refreshes the data that change affects. When a card is dropped, the pipeline keeps a copy of the board, cancels refreshes in flight and updates its cache straight away. If the move fails it puts the copy back, and otherwise it takes the server's reply. After every move, the board, the deals table and the dashboard are refreshed from the server. A request that fails is tried once more, and data isn't fetched again just because the window gets focus.
+**After a change**, TanStack Query refreshes the data that change affects. When a card is dropped, the pipeline keeps a copy of the board, cancels refreshes in flight and updates its cache straight away. If the move fails it puts the copy back, and otherwise it takes the server's reply. After every move, the board, the deals table and the dashboard are refreshed from the server. A record deleted from its own page is deleted only once that page has closed, so nothing on it asks for the record again, and a list already loading at that moment is asked for again, so it doesn't show the deleted record. A request that fails is tried once more, and data isn't fetched again just because the window gets focus.
 
 ### 2.6 Commands
 

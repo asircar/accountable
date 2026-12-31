@@ -109,7 +109,8 @@ export function useRecordEditors({ leaveTo }: { leaveTo?: (target: DeleteTarget)
         const away = leaveTo?.(target);
         if (away) {
           setDeleting(null);
-          navigate(away);
+          // Without flushSync, React can still be showing the page when the delete is done.
+          await navigate(away, { flushSync: true });
           run().then(
             () => toast(`Deleted ${target.name}.`),
             (error) => toast(`${target.name} couldn't be deleted. ${errorMessage(error)}`, 'error'),
