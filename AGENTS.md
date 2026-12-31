@@ -21,6 +21,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run check:quick` leaves out the end-to-end tests and takes about 20 seconds, so use it while you work.
 - `npm run format` fixes the formatting of the frontend and the backend.
 - Each commit formats the staged files, then runs `npm run check:commit`: lint, types and gitleaks, without the tests. If it refuses a commit, fix the cause. Don't skip it with `--no-verify`.
+- Each push to GitHub runs `npm run check` in GitHub Actions, on Linux (`.github/workflows/ci.yml`).
 - In Claude Code, `npm run check:quick` runs when you finish a turn, and a failure comes back to you once to fix.
 - Never edit `.env`: tell the user what to change in it. In Claude Code, a hook blocks edits to it and shell commands that name it.
 - `npm test` runs Vitest (frontend and scripts), then pytest (backend), then Playwright (end to end, in Google Chrome). It also fails if unit tests cover less than 80% of the frontend or the backend.

@@ -179,6 +179,8 @@ lefthook.yml            what runs before each commit
 .claude/
   settings.json         when Claude Code runs its two hooks
   hooks/                check-on-stop.mjs and block-env-edits.mjs
+.github/
+  workflows/ci.yml      what GitHub runs on every push
 scripts/
   dev.mjs               npm run dev: checks, installs, starts both servers
   checks.mjs            the Node.js and uv checks, their messages, the port check,
@@ -381,6 +383,8 @@ Three hooks run checks without being asked:
 - **Before each commit**, lefthook formats the staged files with Prettier and `ruff format` and stages the result, then runs `npm run check:commit`. The commit is refused if anything fails. Unstaged changes in a half-staged file are set aside and put back; if the formatter changes the same lines, the commit is refused and the file is left as it was. ESLint, tsc, ruff and ty read all the code on disk, so a mistake in a file that isn't staged also stops the commit.
 - **When Claude Code finishes a turn**, `check-on-stop.mjs` runs `npm run check:quick`. If it fails, Claude gets the output of the checks that failed and keeps working. That happens once a turn: the next time Claude stops, the hook lets it.
 - **Before Claude Code edits a file or runs a shell command**, `block-env-edits.mjs` refuses an edit to a file named `.env`, and any shell command that names it, because it can't tell which commands would change it. It doesn't stop the Read tool, or a program that writes `.env` without the command naming it. If the hook itself fails, the edit or command is refused.
+
+**On every push to any branch**, GitHub Actions runs `.github/workflows/ci.yml`, which has one job, `check`, on GitHub's Ubuntu machine. It first installs gitleaks and scans the git history of every branch, so a leaked secret fails the run straight away. Then it installs Node.js 26, the latest uv and the packages the lock files name, and runs `npm run check` with the Google Chrome already on the machine. In CI, Playwright also saves an HTML report, with a trace of each failed test, and a run that fails uploads it as `playwright-report`. The workflow uses no secrets.
 
 `dev.mjs` reads four settings from the environment, so the end-to-end tests start the app the same way the salesperson does: `ACCOUNTABLE_DATABASE` (the database file), `ACCOUNTABLE_BACKEND_PORT` (8000 by default), `ACCOUNTABLE_FRONTEND_PORT` (5173) and `ACCOUNTABLE_OPEN_BROWSER` (on by default; `0`, `false` or `no` turns it off). `frontend/` also has a `build` script, which none of the commands above use.
 

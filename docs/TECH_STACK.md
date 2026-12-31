@@ -39,6 +39,8 @@ The checks use:
 
 lefthook runs the pre-commit hook, set up in `lefthook.yml`. It's an npm package, and `npm install` puts the hook in place.
 
+GitHub Actions runs `npm run check` on every push to any branch, set up in `.github/workflows/ci.yml`.
+
 ESLint and ruff also fail a function with a cyclomatic complexity over 15.
 
 `allowScripts` in the root `package.json` lets lefthook's install script run, which is what puts the hook in place.
