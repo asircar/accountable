@@ -14,6 +14,8 @@ Read `docs/spec.md` first. It describes the whole product as it is today: the pr
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks and tests
 
 - Run `npm run check` before saying a piece of work is done, and fix what fails until it passes. It takes about 3 minutes.
