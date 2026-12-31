@@ -32,10 +32,16 @@ export const Column = memo(function Column({
   const info = stageOf(stage);
   const ids = cards.map((c) => cardId(c.id));
   const { setNodeRef } = useDroppable({ id: columnId(stage), data: { type: 'container', children: ids } });
-  const items = cards.map((card) => <DealCard key={card.id} card={card} onOpen={onOpen} isPlaceholder={card.id === activeId} />);
+  const items = cards.map((card) => (
+    <DealCard key={card.id} card={card} onOpen={onOpen} isPlaceholder={card.id === activeId} />
+  ));
   if (ghost) items.splice(Math.min(ghost.index, items.length), 0, <GhostCard key="ghost" card={ghost.card} />);
   return (
-    <section className={info.open ? 'column' : 'column closed'} aria-labelledby={`column-${stage}-title`} data-stage={stage}>
+    <section
+      className={info.open ? 'column' : 'column closed'}
+      aria-labelledby={`column-${stage}-title`}
+      data-stage={stage}
+    >
       <div className="col-head">
         <div className="col-title">
           <i className="dot" style={{ background: info.color }} aria-hidden="true" />

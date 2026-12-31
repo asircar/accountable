@@ -14,15 +14,14 @@ export function DealsPage() {
   const table = useTableParams(DEFAULTS);
   const query = useDeals(table.params);
   const navigate = useNavigate();
-  const editors = useRecordEditors();
+  const { addDeal, editDeal, confirmDelete, dialogs } = useRecordEditors();
   const columns = useMemo(
     () =>
       dealColumns({
-        onEdit: editors.editDeal,
-        onDelete: (d) => editors.confirmDelete({ kind: 'deal', id: d.id, name: d.name }),
+        onEdit: editDeal,
+        onDelete: (d) => confirmDelete({ kind: 'deal', id: d.id, name: d.name }),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [editDeal, confirmDelete],
   );
   return (
     <>
@@ -30,7 +29,7 @@ export function DealsPage() {
         title="Deals"
         sub="Every deal, open and closed"
         actions={
-          <button type="button" className="btn primary" onClick={() => editors.addDeal()}>
+          <button type="button" className="btn primary" onClick={() => addDeal()}>
             <Icon name="plus" size={16} />
             Add deal
           </button>
@@ -50,7 +49,7 @@ export function DealsPage() {
         onOpen={(d) => navigate(`/deals/${d.id}`)}
         emptyText="No deals yet. Add the first one."
       />
-      {editors.dialogs}
+      {dialogs}
     </>
   );
 }

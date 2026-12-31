@@ -34,15 +34,25 @@ export const dealSchema = z.object({
 });
 export type DealValues = z.infer<typeof dealSchema>;
 
-export function dealDefaults(deal: Deal | null, start: { stage?: Stage; organization?: Picked | null; today?: string } = {}): DealValues {
+export function dealDefaults(
+  deal: Deal | null,
+  start: { stage?: Stage; organization?: Picked | null; today?: string } = {},
+): DealValues {
   const today = start.today ?? todayISO();
   if (deal) {
     return {
       name: deal.name,
-      organization: deal.organization_id && deal.organization_name ? { id: deal.organization_id, name: deal.organization_name } : null,
+      organization:
+        deal.organization_id && deal.organization_name
+          ? { id: deal.organization_id, name: deal.organization_name }
+          : null,
       main_contact:
         deal.main_contact_id && deal.main_contact_name
-          ? { id: deal.main_contact_id, name: deal.main_contact_name, organization_id: deal.main_contact_organization_id }
+          ? {
+              id: deal.main_contact_id,
+              name: deal.main_contact_name,
+              organization_id: deal.main_contact_organization_id,
+            }
           : null,
       stage: deal.stage,
       value: centsToDollarsInput(deal.value_cents),
@@ -71,8 +81,14 @@ export function onStageChosen(values: Pick<DealValues, 'stage' | 'close_date'>, 
 }
 
 /** The deal's main contact now works somewhere else (concern 3). */
-export function mainContactMoved(deal: Pick<Deal, 'main_contact_id' | 'main_contact_organization_id' | 'organization_id'>): boolean {
-  return deal.main_contact_id !== null && deal.organization_id !== null && deal.main_contact_organization_id !== deal.organization_id;
+export function mainContactMoved(
+  deal: Pick<Deal, 'main_contact_id' | 'main_contact_organization_id' | 'organization_id'>,
+): boolean {
+  return (
+    deal.main_contact_id !== null &&
+    deal.organization_id !== null &&
+    deal.main_contact_organization_id !== deal.organization_id
+  );
 }
 
 /** A main contact who doesn't work at a newly chosen organization is cleared (concern 3). */
@@ -145,6 +161,7 @@ export function DealForm({
           {formError}
         </p>
       ) : null}
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the dialog as it opens */}
       <TextField label="Name" autoFocus autoComplete="off" error={errors.name?.message} {...register('name')} />
       {deal && deal.organization_id === null ? (
         <p className="warning" role="note">
@@ -208,7 +225,11 @@ export function DealForm({
           className="mono"
           autoComplete="off"
           disabled={closed}
-          hint={closed ? `Always ${chosenStage === 'won' ? '100' : '0'}% when ${chosenStage === 'won' ? 'won' : 'lost'}` : undefined}
+          hint={
+            closed
+              ? `Always ${chosenStage === 'won' ? '100' : '0'}% when ${chosenStage === 'won' ? 'won' : 'lost'}`
+              : undefined
+          }
           error={errors.probability?.message}
           {...register('probability')}
         />

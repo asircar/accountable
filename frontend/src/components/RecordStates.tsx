@@ -3,7 +3,17 @@ import { ApiError } from '../api/client';
 import { PageHead } from './PageHead';
 
 /** What a record page shows while it loads, or when the record isn't there. */
-export function RecordStates({ error, isLoading, noun, listPath }: { error: unknown; isLoading: boolean; noun: string; listPath: string }) {
+export function RecordStates({
+  error,
+  isLoading,
+  noun,
+  listPath,
+}: {
+  error: unknown;
+  isLoading: boolean;
+  noun: string;
+  listPath: string;
+}) {
   if (isLoading) {
     return (
       <>

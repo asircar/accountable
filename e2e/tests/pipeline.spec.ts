@@ -30,7 +30,7 @@ test('the board has a column per stage with its totals, and late cards say so (P
     ['lost', 'Lost'],
   ]) {
     await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
-    await expect(column(page, stage).locator('article')).toHaveCount(by(stage).length);
+    await expect(column(page, stage).locator('[data-deal-id]')).toHaveCount(by(stage).length);
   }
   const late = open.find((c: any) => c.is_late);
   await expect(cardById(page, late.id).getByText('Late', { exact: true })).toBeVisible();
@@ -42,7 +42,7 @@ test('Won and Lost hold only the deals closed in the last 30 days', async ({ pag
   const allWon = (await api('/deals?sort=stage&page_size=100&search=')).items;
   expect(by('won').every((c: any) => c.close_date >= pipeline.closed_since)).toBe(true);
   await page.goto('/pipeline');
-  await expect(column(page, 'won').locator('article')).toHaveCount(by('won').length);
+  await expect(column(page, 'won').locator('[data-deal-id]')).toHaveCount(by('won').length);
   expect(allWon.filter((d: any) => d.stage === 'won').length).toBeGreaterThan(by('won').length);
 });
 
@@ -51,7 +51,7 @@ test('dragging to another column changes the stage and probability, and the Deal
   const deal = by('qualified')[0];
   await page.goto('/pipeline');
   await drag(page, cardById(page, deal.id), cardIn(page, 'negotiation', 0), 'above');
-  await expect(column(page, 'negotiation').locator(`article[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(column(page, 'negotiation').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
   await expect.poll(async () => (await api(`/deals/${deal.id}`)).stage).toBe('negotiation');
   expect((await api(`/deals/${deal.id}`)).probability).toBe(70);
   await page.goto(`/deals?q=${encodeURIComponent(deal.name)}`);
@@ -108,7 +108,7 @@ test('a move that fails puts the card back and says so (PIPE-7)', async ({ page,
   await page.goto('/pipeline');
   await drag(page, cardById(page, deal.id), cardIn(page, 'negotiation', 0), 'above');
   await expectToast(page, `${deal.name} couldn't be moved, so it went back.`);
-  await expect(column(page, 'proposal').locator(`article[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(column(page, 'proposal').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
   expect((await api(`/deals/${deal.id}`)).stage).toBe('proposal');
 });
 
@@ -117,7 +117,7 @@ test('dropping in Won closes the deal today and makes its main contact a custome
   const deal = by('negotiation').find((c: any) => c.main_contact_id);
   await api(`/contacts/${deal.main_contact_id}`, { method: 'PATCH', body: { status: 'qualified' } });
   await page.goto('/pipeline');
-  const target = (await column(page, 'won').locator('article').count()) > 0 ? cardIn(page, 'won', 0) : column(page, 'won');
+  const target = (await column(page, 'won').locator('[data-deal-id]').count()) > 0 ? cardIn(page, 'won', 0) : column(page, 'won');
   await drag(page, cardById(page, deal.id), target, 'above');
   await expectToast(page, `${deal.name} won. ${deal.main_contact_name} is now a customer.`);
   const won = cardById(page, deal.id);

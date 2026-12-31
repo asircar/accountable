@@ -26,7 +26,7 @@ export function NoOrganization() {
 }
 
 export function organizationColumns({ onEdit, onDelete }: Actions<Organization>): Column<Organization>[] {
-  return [
+  return orgHelper.columns([
     orgHelper.accessor('name', {
       header: 'Name',
       meta: { sortKey: 'name' },
@@ -36,7 +36,11 @@ export function organizationColumns({ onEdit, onDelete }: Actions<Organization>)
         </Link>
       ),
     }),
-    orgHelper.accessor('industry', { header: 'Industry', meta: { sortKey: 'industry' }, cell: (info) => info.getValue() ?? '' }),
+    orgHelper.accessor('industry', {
+      header: 'Industry',
+      meta: { sortKey: 'industry' },
+      cell: (info) => info.getValue() ?? '',
+    }),
     orgHelper.accessor('website', {
       header: 'Website',
       meta: { sortKey: 'website' },
@@ -70,14 +74,22 @@ export function organizationColumns({ onEdit, onDelete }: Actions<Organization>)
       id: 'actions',
       header: () => <span className="visually-hidden">Actions</span>,
       cell: (info) => (
-        <RowActions name={info.row.original.name} onEdit={() => onEdit(info.row.original)} onDelete={() => onDelete(info.row.original)} />
+        <RowActions
+          name={info.row.original.name}
+          onEdit={() => onEdit(info.row.original)}
+          onDelete={() => onDelete(info.row.original)}
+        />
       ),
     }),
-  ];
+  ]);
 }
 
-export function contactColumns({ onEdit, onDelete, showOrganization = true }: Actions<Contact> & { showOrganization?: boolean }) {
-  const columns: Column<Contact>[] = [
+export function contactColumns({
+  onEdit,
+  onDelete,
+  showOrganization = true,
+}: Actions<Contact> & { showOrganization?: boolean }): Column<Contact>[] {
+  return contactHelper.columns([
     contactHelper.accessor('name', {
       header: 'Name',
       meta: { sortKey: 'name' },
@@ -92,23 +104,25 @@ export function contactColumns({ onEdit, onDelete, showOrganization = true }: Ac
       meta: { sortKey: 'status' },
       cell: (info) => <StatusBadge status={info.getValue()} />,
     }),
-  ];
-  if (showOrganization) {
-    columns.push(
-      contactHelper.accessor('organization_name', {
-        header: 'Organization',
-        meta: { sortKey: 'organization' },
-        cell: (info) =>
-          info.row.original.organization_id ? (
-            <Link to={`/organizations/${info.row.original.organization_id}`}>{info.getValue()}</Link>
-          ) : (
-            <NoOrganization />
-          ),
-      }),
-    );
-  }
-  columns.push(
-    contactHelper.accessor('job_title', { header: 'Job title', meta: { sortKey: 'job_title' }, cell: (info) => info.getValue() ?? '' }),
+    ...(showOrganization
+      ? [
+          contactHelper.accessor('organization_name', {
+            header: 'Organization',
+            meta: { sortKey: 'organization' },
+            cell: (info) =>
+              info.row.original.organization_id ? (
+                <Link to={`/organizations/${info.row.original.organization_id}`}>{info.getValue()}</Link>
+              ) : (
+                <NoOrganization />
+              ),
+          }),
+        ]
+      : []),
+    contactHelper.accessor('job_title', {
+      header: 'Job title',
+      meta: { sortKey: 'job_title' },
+      cell: (info) => info.getValue() ?? '',
+    }),
     contactHelper.accessor('email', {
       header: 'Email',
       meta: { sortKey: 'email' },
@@ -126,11 +140,14 @@ export function contactColumns({ onEdit, onDelete, showOrganization = true }: Ac
       id: 'actions',
       header: () => <span className="visually-hidden">Actions</span>,
       cell: (info) => (
-        <RowActions name={info.row.original.name} onEdit={() => onEdit(info.row.original)} onDelete={() => onDelete(info.row.original)} />
+        <RowActions
+          name={info.row.original.name}
+          onEdit={() => onEdit(info.row.original)}
+          onDelete={() => onDelete(info.row.original)}
+        />
       ),
     }),
-  );
-  return columns;
+  ]);
 }
 
 export function dealColumns({
@@ -139,8 +156,8 @@ export function dealColumns({
   showOrganization = true,
   showContact = true,
   compact = false,
-}: Actions<Deal> & { showOrganization?: boolean; showContact?: boolean; compact?: boolean }) {
-  const columns: Column<Deal>[] = [
+}: Actions<Deal> & { showOrganization?: boolean; showContact?: boolean; compact?: boolean }): Column<Deal>[] {
+  return dealHelper.columns([
     dealHelper.accessor('name', {
       header: 'Name',
       meta: { sortKey: 'name' },
@@ -150,37 +167,39 @@ export function dealColumns({
         </Link>
       ),
     }),
-  ];
-  if (showOrganization && !compact) {
-    columns.push(
-      dealHelper.accessor('organization_name', {
-        header: 'Organization',
-        meta: { sortKey: 'organization' },
-        cell: (info) =>
-          info.row.original.organization_id ? (
-            <Link to={`/organizations/${info.row.original.organization_id}`}>{info.getValue()}</Link>
-          ) : (
-            <NoOrganization />
-          ),
-      }),
-    );
-  }
-  if (showContact) {
-    columns.push(
-      dealHelper.accessor('main_contact_name', {
-        header: 'Main contact',
-        meta: { sortKey: 'main_contact' },
-        cell: (info) =>
-          info.row.original.main_contact_id ? (
-            <Link to={`/contacts/${info.row.original.main_contact_id}`}>{info.getValue()}</Link>
-          ) : (
-            <span className="muted">None</span>
-          ),
-      }),
-    );
-  }
-  columns.push(
-    dealHelper.accessor('stage', { header: 'Stage', meta: { sortKey: 'stage' }, cell: (info) => <StageBadge stage={info.getValue()} /> }),
+    ...(showOrganization && !compact
+      ? [
+          dealHelper.accessor('organization_name', {
+            header: 'Organization',
+            meta: { sortKey: 'organization' },
+            cell: (info) =>
+              info.row.original.organization_id ? (
+                <Link to={`/organizations/${info.row.original.organization_id}`}>{info.getValue()}</Link>
+              ) : (
+                <NoOrganization />
+              ),
+          }),
+        ]
+      : []),
+    ...(showContact
+      ? [
+          dealHelper.accessor('main_contact_name', {
+            header: 'Main contact',
+            meta: { sortKey: 'main_contact' },
+            cell: (info) =>
+              info.row.original.main_contact_id ? (
+                <Link to={`/contacts/${info.row.original.main_contact_id}`}>{info.getValue()}</Link>
+              ) : (
+                <span className="muted">None</span>
+              ),
+          }),
+        ]
+      : []),
+    dealHelper.accessor('stage', {
+      header: 'Stage',
+      meta: { sortKey: 'stage' },
+      cell: (info) => <StageBadge stage={info.getValue()} />,
+    }),
     dealHelper.accessor('value_cents', {
       header: 'Value',
       meta: { sortKey: 'value', numeric: true },
@@ -209,9 +228,12 @@ export function dealColumns({
       id: 'actions',
       header: () => <span className="visually-hidden">Actions</span>,
       cell: (info) => (
-        <RowActions name={info.row.original.name} onEdit={() => onEdit(info.row.original)} onDelete={() => onDelete(info.row.original)} />
+        <RowActions
+          name={info.row.original.name}
+          onEdit={() => onEdit(info.row.original)}
+          onDelete={() => onDelete(info.row.original)}
+        />
       ),
     }),
-  );
-  return columns;
+  ]);
 }

@@ -2,7 +2,17 @@
 // and the revenue line beside them (DASH-1, DASH-2).
 
 import { Link } from 'react-router';
-import { Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, type GridLineTypeFunctionProps } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type GridLineTypeFunctionProps,
+} from 'recharts';
 import type { Dashboard } from '../../api/types';
 import { bestMonth, change, monthSeries, niceAxis, type MonthPoint } from '../../lib/dashboard';
 import { formatCount, formatMoney, formatMoneyShort, formatMonthLong, plural } from '../../lib/format';
@@ -43,7 +53,8 @@ export function HeroPanel({ data }: { data: Dashboard }) {
             <>
               <Icon name={delta.up ? 'up' : 'down'} size={16} className={delta.up ? 'up' : 'down'} />
               <span>
-                <b>{delta.percent}%</b> {delta.up ? 'up' : 'down'} on {lastMonth}'s {formatMoney(h.revenue_last_month_cents)}
+                <b>{delta.percent}%</b> {delta.up ? 'up' : 'down'} on {lastMonth}'s{' '}
+                {formatMoney(h.revenue_last_month_cents)}
               </span>
             </>
           ) : (
@@ -94,7 +105,15 @@ export function HeroPanel({ data }: { data: Dashboard }) {
                   <line key={line.key} x1={line.x1} x2={line.x2 + 24} y1={line.y1} y2={line.y2} stroke={GRID} />
                 )}
               />
-              <XAxis dataKey="key" tickLine={false} axisLine={false} interval={0} height={38} tickMargin={0} tick={<MonthTick points={points} />} />
+              <XAxis
+                dataKey="key"
+                tickLine={false}
+                axisLine={false}
+                interval={0}
+                height={38}
+                tickMargin={0}
+                tick={<MonthTick points={points} />}
+              />
               <YAxis
                 domain={[0, axis.max]}
                 ticks={axis.ticks}

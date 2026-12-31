@@ -14,7 +14,7 @@ test('the dashboard and pipeline at 1440 by 900', async ({ page }) => {
   await page.screenshot({ path: test.info().outputPath('dashboard.png'), fullPage: true });
   await page.screenshot({ path: 'test-results/screenshots/dashboard.png', fullPage: true });
   await page.goto('/pipeline');
-  await expect(page.locator('article[data-deal-id]').first()).toBeVisible();
+  await expect(page.locator('[data-deal-id]').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
   await page.screenshot({ path: 'test-results/screenshots/pipeline.png' });
 });

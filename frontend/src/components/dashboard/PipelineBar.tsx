@@ -23,7 +23,11 @@ export function PipelineBar({ data }: { data: Dashboard }) {
       <div className="split" role="img" aria-label={`Open pipeline by stage: ${summary}`}>
         {shares.map((s) =>
           s.valueCents > 0 ? (
-            <div key={s.stage} style={{ flex: s.valueCents, background: s.color }} title={`${s.name}: ${formatMoney(s.valueCents)}`} />
+            <div
+              key={s.stage}
+              style={{ flex: s.valueCents, background: s.color }}
+              title={`${s.name}: ${formatMoney(s.valueCents)}`}
+            />
           ) : null,
         )}
       </div>

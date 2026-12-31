@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import Query
+from fastapi import Depends, Query
 from sqlalchemy import ColumnElement, Connection, Select, func, or_, select
 
 from backend.app.rules import RuleError
@@ -35,6 +35,9 @@ def list_params(
     """A FastAPI dependency for the list parameters in spec 2.4."""
     term = search.strip() if search else None
     return ListParams(search=term or None, sort=sort, dir=dir, page=page, page_size=page_size)
+
+
+ListQuery = Annotated[ListParams, Depends(list_params)]
 
 
 def text_matches(columns: Sequence[ColumnElement], term: str) -> ColumnElement[bool]:

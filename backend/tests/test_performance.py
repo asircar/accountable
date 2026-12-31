@@ -25,7 +25,12 @@ def large_client(engine):
 
 def test_every_screens_reply_is_quick_with_the_large_data_set(large_client, engine):
     with engine.connect() as conn:
-        org_id = conn.scalar(select(db.deals.c.organization_id).group_by(db.deals.c.organization_id).order_by(func.count().desc()).limit(1))
+        org_id = conn.scalar(
+            select(db.deals.c.organization_id)
+            .group_by(db.deals.c.organization_id)
+            .order_by(func.count().desc())
+            .limit(1)
+        )
         contact_id = conn.scalar(
             select(db.activities.c.contact_id)
             .where(db.activities.c.contact_id.is_not(None))

@@ -43,7 +43,13 @@ export function expectedCents(card: Pick<PipelineCard, 'value_cents' | 'probabil
 
 /** The board's totals count open deals only; each column has its own (PIPE-5). */
 export function boardTotals(columns: Columns): BoardTotals {
-  const result: BoardTotals = { count: 0, valueCents: 0, expectedCents: 0, late: 0, columns: {} as Record<Stage, ColumnTotals> };
+  const result: BoardTotals = {
+    count: 0,
+    valueCents: 0,
+    expectedCents: 0,
+    late: 0,
+    columns: {} as Record<Stage, ColumnTotals>,
+  };
   for (const stage of STAGES) {
     const cards = columns[stage.key];
     const column = {
@@ -102,7 +108,10 @@ export function moveCard(columns: Columns, id: number, toStage: Stage, toIndex: 
 }
 
 /** The cards just above and below a card, which is what the server needs to place it (spec 2.3). */
-export function neighbours(columns: Columns, id: number): { stage: Stage; after_id: number | null; before_id: number | null } | null {
+export function neighbours(
+  columns: Columns,
+  id: number,
+): { stage: Stage; after_id: number | null; before_id: number | null } | null {
   const at = findCard(columns, id);
   if (!at) return null;
   const column = columns[at.stage];

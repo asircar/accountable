@@ -33,8 +33,24 @@ export function WonChart({ data }: { data: Dashboard }) {
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={points} margin={{ top: 18, right: 4, left: 0, bottom: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke={GRID} />
-            <XAxis dataKey="key" tickLine={false} axisLine={false} interval={0} height={38} tickMargin={0} tick={<MonthTick points={points} />} />
-            <YAxis domain={[0, axis.max]} ticks={axis.ticks} axisLine={false} tickLine={false} width={26} tickMargin={4} tick={AXIS_TICK} />
+            <XAxis
+              dataKey="key"
+              tickLine={false}
+              axisLine={false}
+              interval={0}
+              height={38}
+              tickMargin={0}
+              tick={<MonthTick points={points} />}
+            />
+            <YAxis
+              domain={[0, axis.max]}
+              ticks={axis.ticks}
+              axisLine={false}
+              tickLine={false}
+              width={26}
+              tickMargin={4}
+              tick={AXIS_TICK}
+            />
             <Tooltip content={<WonTip />} cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }} isAnimationActive={false} />
             <Bar dataKey="won" name="Deals won" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false}>
               {points.map((p) => (
@@ -42,9 +58,19 @@ export function WonChart({ data }: { data: Dashboard }) {
               ))}
               <LabelList
                 dataKey="won"
-                content={(props: { x?: number | string; y?: number | string; width?: number | string; index?: number }) =>
+                content={(props: {
+                  x?: number | string;
+                  y?: number | string;
+                  width?: number | string;
+                  index?: number;
+                }) =>
                   props.index === points.length - 1 ? (
-                    <text x={Number(props.x) + Number(props.width) / 2} y={Number(props.y) - 8} textAnchor="middle" className="end-label">
+                    <text
+                      x={Number(props.x) + Number(props.width) / 2}
+                      y={Number(props.y) - 8}
+                      textAnchor="middle"
+                      className="end-label"
+                    >
                       {points[props.index].won} so far
                     </text>
                   ) : null

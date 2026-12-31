@@ -21,7 +21,9 @@ export function Pager({
   return (
     <nav className="pager" aria-label={`${label} pages`}>
       <span className="range" aria-live="polite">
-        {first > total ? `${formatCount(total)} in all` : `${formatCount(first)}–${formatCount(last)} of ${formatCount(total)}`}
+        {first > total
+          ? `${formatCount(total)} in all`
+          : `${formatCount(first)}–${formatCount(last)} of ${formatCount(total)}`}
       </span>
       <button type="button" className="btn quiet small" disabled={page <= 1} onClick={() => onPage(page - 1)}>
         Previous

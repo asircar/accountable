@@ -22,9 +22,9 @@ def _field_message(error: dict) -> str:
     kind = error.get("type", "")
     if kind == "missing":
         return "This is required."
-    if kind.startswith("int") or kind.startswith("float"):
+    if kind.startswith(("int", "float")):
         return "Enter a number."
-    if kind.startswith("date") or kind.startswith("datetime"):
+    if kind.startswith("date"):
         return "Enter a date."
     if kind in ("literal_error", "enum"):
         return "Choose one of the options."
@@ -33,28 +33,28 @@ def _field_message(error: dict) -> str:
     return "This doesn't look right."
 
 
-async def _validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
-    errors: dict[str, str] = {}
-    for error in exc.errors():
-        location = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
-        field = location[-1] if location else "request"
-        errors.setdefault(field, _field_message(error))
-    return JSONResponse({"errors": errors}, status_code=422)
+def _add_error_replies(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        errors: dict[str, str] = {}
+        for error in exc.errors():
+            location = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
+            field = location[-1] if location else "request"
+            errors.setdefault(field, _field_message(error))
+        return JSONResponse({"errors": errors}, status_code=422)
 
+    @app.exception_handler(RuleError)
+    async def rule_error(_request: Request, exc: RuleError) -> JSONResponse:
+        return JSONResponse({"errors": exc.errors}, status_code=422)
 
-async def _rule_error(_request: Request, exc: RuleError) -> JSONResponse:
-    return JSONResponse({"errors": exc.errors}, status_code=422)
-
-
-async def _not_found(_request: Request, exc: NotFound) -> JSONResponse:
-    return JSONResponse({"detail": f"That {exc.what} doesn't exist."}, status_code=404)
+    @app.exception_handler(NotFound)
+    async def not_found(_request: Request, exc: NotFound) -> JSONResponse:
+        return JSONResponse({"detail": f"That {exc.what} doesn't exist."}, status_code=404)
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Accountable", lifespan=lifespan)
-    app.add_exception_handler(RequestValidationError, _validation_error)
-    app.add_exception_handler(RuleError, _rule_error)
-    app.add_exception_handler(NotFound, _not_found)
+    _add_error_replies(app)
 
     api = APIRouter(prefix="/api")
 

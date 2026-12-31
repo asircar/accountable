@@ -4,7 +4,12 @@ import { boardTotals, cardAfterMove, columnsFrom, flatten, moveCard, neighbours 
 
 const TODAY = '2026-11-25';
 
-function card(id: number, stage: PipelineCard['stage'], value: number, extra: Partial<PipelineCard> = {}): PipelineCard {
+function card(
+  id: number,
+  stage: PipelineCard['stage'],
+  value: number,
+  extra: Partial<PipelineCard> = {},
+): PipelineCard {
   const usual = { new: 5, qualified: 20, proposal: 40, negotiation: 70, won: 100, lost: 0 }[stage];
   return {
     id,
@@ -73,7 +78,7 @@ describe('a card after a move', () => {
     expect(cardAfterMove(cards[2], 'negotiation', TODAY).probability).toBe(70);
   });
 
-  it("is 100% and closes today when won, 0% when lost (DEAL-5, concern 10)", () => {
+  it('is 100% and closes today when won, 0% when lost (DEAL-5, concern 10)', () => {
     const won = cardAfterMove(cards[3], 'won', TODAY);
     expect([won.probability, won.close_date, won.is_late]).toEqual([100, TODAY, false]);
     expect(cardAfterMove(cards[0], 'lost', TODAY).probability).toBe(0);
@@ -107,5 +112,11 @@ describe('moving cards and their neighbours (PIPE-3)', () => {
     expect(neighbours(bottom, 3)).toEqual({ stage: 'new', after_id: 2, before_id: null });
     const alone = moveCard(columnsFrom(cards), 1, 'qualified', 0, TODAY);
     expect(neighbours(alone, 1)).toEqual({ stage: 'qualified', after_id: null, before_id: null });
+  });
+
+  it("leaves the board alone when the card isn't on it any more", () => {
+    const columns = columnsFrom(cards);
+    expect(moveCard(columns, 99, 'won', 0, TODAY)).toBe(columns);
+    expect(neighbours(columns, 99)).toBeNull();
   });
 });

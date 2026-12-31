@@ -5,12 +5,12 @@ from __future__ import annotations
 import re
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Query, Response
 from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from backend.app import clock
-from backend.app.db import activities, TRANSACTION, contacts, deals, organizations
-from backend.app.listing import ListParams, list_params, paginate
+from backend.app.db import TRANSACTION, activities, contacts, deals, organizations
+from backend.app.listing import ListParams, ListQuery, paginate
 from backend.app.rules import STATUSES, NotFound, RuleError
 from backend.app.schemas import Contact, ContactDetail, ContactIn, Page
 
@@ -57,22 +57,20 @@ def list_contacts_query(
     )
 
 
-@router.get("/contacts")
+@router.get("/contacts", response_model=Page[Contact])
 def list_contacts(
-    params: ListParams = Depends(list_params),
+    params: ListQuery,
     status: Literal["lead", "qualified", "customer"] | None = Query(None),
     organization_id: int | None = Query(None),
     conn: Connection = TRANSACTION,
-) -> Page[Contact]:
+) -> dict[str, Any]:
     return list_contacts_query(conn, params, status, organization_id)
 
 
-@router.get("/organizations/{organization_id}/contacts")
+@router.get("/organizations/{organization_id}/contacts", response_model=Page[Contact])
 def list_organization_contacts(
-    organization_id: int,
-    params: ListParams = Depends(list_params),
-    conn: Connection = TRANSACTION,
-) -> Page[Contact]:
+    organization_id: int, params: ListQuery, conn: Connection = TRANSACTION
+) -> dict[str, Any]:
     if conn.scalar(select(o.c.id).where(o.c.id == organization_id)) is None:
         raise NotFound("organization")
     return list_contacts_query(conn, params, organization_id=organization_id)
@@ -115,21 +113,21 @@ def _validate(conn: Connection, values: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-@router.post("/contacts", status_code=201)
-def create_contact(body: ContactIn, conn: Connection = TRANSACTION) -> ContactDetail:
+@router.post("/contacts", status_code=201, response_model=ContactDetail)
+def create_contact(body: ContactIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     values = _validate(conn, body.model_dump())
     now = clock.now()
-    new_id = conn.execute(insert(c).values(**values, created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = conn.execute(insert(c).values(**values, created_at=now, updated_at=now).returning(c.c.id)).scalar_one()
     return get_detail(conn, new_id)
 
 
-@router.get("/contacts/{contact_id}")
-def read_contact(contact_id: int, conn: Connection = TRANSACTION) -> ContactDetail:
+@router.get("/contacts/{contact_id}", response_model=ContactDetail)
+def read_contact(contact_id: int, conn: Connection = TRANSACTION) -> dict[str, Any]:
     return get_detail(conn, contact_id)
 
 
-@router.patch("/contacts/{contact_id}")
-def update_contact(contact_id: int, body: ContactIn, conn: Connection = TRANSACTION) -> ContactDetail:
+@router.patch("/contacts/{contact_id}", response_model=ContactDetail)
+def update_contact(contact_id: int, body: ContactIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     current = conn.execute(select(c).where(c.c.id == contact_id)).mappings().first()
     if current is None:
         raise NotFound("contact")

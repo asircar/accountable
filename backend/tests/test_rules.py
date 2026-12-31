@@ -21,7 +21,14 @@ def test_usual_probabilities_and_open_stages():
         "lost": 0,
     }
     assert rules.OPEN_STAGES == ("new", "qualified", "proposal", "negotiation")
-    assert [rules.STAGE_NAMES[s] for s in rules.STAGES] == ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
+    assert [rules.STAGE_NAMES[s] for s in rules.STAGES] == [
+        "New",
+        "Qualified",
+        "Proposal",
+        "Negotiation",
+        "Won",
+        "Lost",
+    ]
 
 
 def test_furthest_stage_only_goes_up_and_lost_never_counts():

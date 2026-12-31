@@ -25,6 +25,25 @@ a {
 a:hover {
   text-decoration: underline;
 }
+/* A link inside a sentence is underlined as well as coloured (spec 2.7). Colour
+   alone can't set it apart: beside Midnight text it would need 3:1, which no
+   colour that's also 4.5:1 on white reaches, and beside --ink-muted text the
+   link colour is just as light. Links that stand alone, such as the names in
+   tables, aren't underlined. */
+p a,
+.act-title a,
+.fu-on a,
+.entry-meta .on a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+p a:hover,
+.act-title a:hover,
+.fu-on a:hover,
+.entry-meta .on a:hover {
+  text-decoration-thickness: 2px;
+}
 :focus-visible {
   outline: 2px solid var(--cerulean);
   outline-offset: 2px;

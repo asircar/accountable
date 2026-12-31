@@ -49,6 +49,6 @@ test('sample data shows on every screen (criterion 1)', async ({ page }) => {
   }
   await page.goto('/pipeline');
   for (const stage of ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']) {
-    await expect(page.getByTestId(`cards-${stage}`).locator('article').first()).toBeVisible();
+    await expect(page.getByTestId(`cards-${stage}`).locator('[data-deal-id]').first()).toBeVisible();
   }
 });

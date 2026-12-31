@@ -110,10 +110,8 @@ def moved_description(from_stage: str, to_stage: str) -> str:
 def position_between(above: float | None, below: float | None) -> float | None:
     """The position for a card dropped between two others (spec 2.3). None means the
     gap is too small and the column needs renumbering first."""
-    if above is None and below is None:
-        return 1.0
     if above is None:
-        return below - 1.0
+        return 1.0 if below is None else below - 1.0
     if below is None:
         return above + 1.0
     if below - above < MIN_POSITION_GAP:

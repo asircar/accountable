@@ -49,6 +49,8 @@ describe('table settings in the address (TAB-5)', () => {
 
   it('builds the API query', () => {
     const params = readTableParams(new URLSearchParams('q=north&page=2'), defaults);
-    expect(apiQuery(params, { status: 'lead', organization_id: null })).toBe('search=north&sort=name&dir=asc&page=2&status=lead');
+    expect(apiQuery(params, { status: 'lead', organization_id: null })).toBe(
+      'search=north&sort=name&dir=asc&page=2&status=lead',
+    );
   });
 });

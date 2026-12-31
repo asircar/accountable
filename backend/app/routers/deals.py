@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Response
 from sqlalchemy import Connection, case, delete, func, insert, select, update
 
 from backend.app import clock
-from backend.app.db import activities, TRANSACTION, contacts, deals, organizations
-from backend.app.listing import ListParams, list_params, paginate
+from backend.app.db import TRANSACTION, activities, contacts, deals, organizations
+from backend.app.listing import ListParams, ListQuery, paginate
 from backend.app.rules import (
     CLOSED_STAGES,
     STAGES,
@@ -79,24 +79,20 @@ def list_deals_query(
     )
 
 
-@router.get("/deals")
-def list_deals(params: ListParams = Depends(list_params), conn: Connection = TRANSACTION) -> Page[Deal]:
+@router.get("/deals", response_model=Page[Deal])
+def list_deals(params: ListQuery, conn: Connection = TRANSACTION) -> dict[str, Any]:
     return list_deals_query(conn, params)
 
 
-@router.get("/organizations/{organization_id}/deals")
-def list_organization_deals(
-    organization_id: int, params: ListParams = Depends(list_params), conn: Connection = TRANSACTION
-) -> Page[Deal]:
+@router.get("/organizations/{organization_id}/deals", response_model=Page[Deal])
+def list_organization_deals(organization_id: int, params: ListQuery, conn: Connection = TRANSACTION) -> dict[str, Any]:
     if conn.scalar(select(o.c.id).where(o.c.id == organization_id)) is None:
         raise NotFound("organization")
     return list_deals_query(conn, params, organization_id=organization_id)
 
 
-@router.get("/contacts/{contact_id}/deals")
-def list_contact_deals(
-    contact_id: int, params: ListParams = Depends(list_params), conn: Connection = TRANSACTION
-) -> Page[Deal]:
+@router.get("/contacts/{contact_id}/deals", response_model=Page[Deal])
+def list_contact_deals(contact_id: int, params: ListQuery, conn: Connection = TRANSACTION) -> dict[str, Any]:
     if conn.scalar(select(contacts.c.id).where(contacts.c.id == contact_id)) is None:
         raise NotFound("contact")
     return list_deals_query(conn, params, main_contact_id=contact_id)
@@ -158,9 +154,7 @@ def _validate(conn: Connection, values: dict[str, Any], probability_required: bo
         errors["value_cents"] = "Enter a value of $1,000,000,000,000 or less."
 
     probability = values.get("probability")
-    if probability is None and probability_required:
-        errors["probability"] = "Enter a probability from 0 to 100%."
-    elif probability is not None and not 0 <= probability <= 100:
+    if (probability is None and probability_required) or (probability is not None and not 0 <= probability <= 100):
         errors["probability"] = "Enter a probability from 0 to 100%."
 
     if values.get("close_date") is None:
@@ -234,14 +228,14 @@ def make_customer(conn: Connection, contact_id: int | None) -> dict[str, Any] | 
     weren't one already. Nothing ever changes them back."""
     if contact_id is None:
         return None
-    contact = conn.execute(
-        select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == contact_id)
-    ).mappings().first()
+    contact = (
+        conn.execute(select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == contact_id))
+        .mappings()
+        .first()
+    )
     if contact is None or contact["status"] == "customer":
         return None
-    conn.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=clock.now())
-    )
+    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=clock.now()))
     return {"id": contact["id"], "name": contact["name"]}
 
 
@@ -259,8 +253,8 @@ def change_stage(conn: Connection, current: dict[str, Any], new_stage: str, extr
 # ---------- Endpoints ----------
 
 
-@router.post("/deals", status_code=201)
-def create_deal(body: DealIn, conn: Connection = TRANSACTION) -> DealSaved:
+@router.post("/deals", status_code=201, response_model=DealSaved)
+def create_deal(body: DealIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     values = _validate(conn, body.model_dump())
     stage = values["stage"]
     if values["probability"] is None:
@@ -268,25 +262,27 @@ def create_deal(body: DealIn, conn: Connection = TRANSACTION) -> DealSaved:
     values["probability"] = closed_probability(stage, values["probability"])
     now = clock.now()
     new_id = conn.execute(
-        insert(d).values(
+        insert(d)
+        .values(
             **values,
             furthest_stage=furthest_stage(None, stage),
             position=top_position(conn, stage),
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(d.c.id)
+    ).scalar_one()
     became = make_customer(conn, values["main_contact_id"]) if stage == "won" else None
     return {**get_detail(conn, new_id), "became_customer": became}
 
 
-@router.get("/deals/{deal_id}")
-def read_deal(deal_id: int, conn: Connection = TRANSACTION) -> DealDetail:
+@router.get("/deals/{deal_id}", response_model=DealDetail)
+def read_deal(deal_id: int, conn: Connection = TRANSACTION) -> dict[str, Any]:
     return get_detail(conn, deal_id)
 
 
-@router.patch("/deals/{deal_id}")
-def update_deal(deal_id: int, body: DealIn, conn: Connection = TRANSACTION) -> DealSaved:
+@router.patch("/deals/{deal_id}", response_model=DealSaved)
+def update_deal(deal_id: int, body: DealIn, conn: Connection = TRANSACTION) -> dict[str, Any]:
     current = conn.execute(select(d).where(d.c.id == deal_id)).mappings().first()
     if current is None:
         raise NotFound("deal")

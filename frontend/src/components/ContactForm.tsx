@@ -24,6 +24,23 @@ export const contactSchema = z.object({
 });
 type Values = z.infer<typeof contactSchema>;
 
+function contactDefaults(contact: Contact | null, organization: Picked | null): Values {
+  if (contact) {
+    return {
+      name: contact.name,
+      email: contact.email ?? '',
+      phone: contact.phone ?? '',
+      job_title: contact.job_title ?? '',
+      organization:
+        contact.organization_id && contact.organization_name
+          ? { id: contact.organization_id, name: contact.organization_name }
+          : null,
+      status: contact.status,
+    };
+  }
+  return { name: '', email: '', phone: '', job_title: '', organization, status: 'lead' };
+}
+
 export function ContactForm({
   contact,
   organization,
@@ -40,17 +57,7 @@ export function ContactForm({
   const [formError, setFormError] = useState<string | null>(null);
   const { register, control, handleSubmit, setError, formState } = useForm<Values>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization:
-        contact?.organization_id && contact.organization_name
-          ? { id: contact.organization_id, name: contact.organization_name }
-          : (organization ?? null),
-      status: contact?.status ?? 'lead',
-    },
+    defaultValues: contactDefaults(contact, organization ?? null),
   });
   const errors = formState.errors;
 
@@ -90,13 +97,34 @@ export function ContactForm({
           {formError}
         </p>
       ) : null}
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the dialog as it opens */}
       <TextField label="Name" autoFocus autoComplete="off" error={errors.name?.message} {...register('name')} />
       <div className="form-row">
-        <TextField label="Email" optional type="email" autoComplete="off" error={errors.email?.message} {...register('email')} />
-        <TextField label="Phone" optional type="tel" autoComplete="off" error={errors.phone?.message} {...register('phone')} />
+        <TextField
+          label="Email"
+          optional
+          type="email"
+          autoComplete="off"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <TextField
+          label="Phone"
+          optional
+          type="tel"
+          autoComplete="off"
+          error={errors.phone?.message}
+          {...register('phone')}
+        />
       </div>
       <div className="form-row">
-        <TextField label="Job title" optional autoComplete="off" error={errors.job_title?.message} {...register('job_title')} />
+        <TextField
+          label="Job title"
+          optional
+          autoComplete="off"
+          error={errors.job_title?.message}
+          {...register('job_title')}
+        />
         <Controller
           control={control}
           name="status"
@@ -115,7 +143,12 @@ export function ContactForm({
         control={control}
         name="organization"
         render={({ field, fieldState }) => (
-          <OrganizationPicker optional value={field.value} onChange={field.onChange} error={fieldState.error?.message} />
+          <OrganizationPicker
+            optional
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+          />
         )}
       />
       <FormActions saving={save.isPending} label={contact ? 'Save' : 'Add contact'} onCancel={onCancel} />

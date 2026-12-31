@@ -9,7 +9,17 @@ export const MUTED = '#4A6B76';
 export const AXIS_TICK = { fill: MUTED, fontFamily: 'JetBrains Mono, ui-monospace, monospace', fontSize: 11 };
 
 /** A month on the axis, with the year under January and the first month. */
-export function MonthTick({ x, y, payload, points }: { x?: number; y?: number; payload?: { value: string }; points: MonthPoint[] }) {
+export function MonthTick({
+  x,
+  y,
+  payload,
+  points,
+}: {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+  points: MonthPoint[];
+}) {
   const point = points.find((p) => p.key === payload?.value);
   if (!point || x === undefined || y === undefined) return null;
   return (

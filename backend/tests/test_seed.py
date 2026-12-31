@@ -50,7 +50,14 @@ def test_counts_close_to_seed_1(sample):
 
 
 def test_every_stage_and_status_and_about_10_leads_with_no_organization(sample):
-    assert set(Counter(d["stage"] for d in sample["deals"])) == {"new", "qualified", "proposal", "negotiation", "won", "lost"}
+    assert set(Counter(d["stage"] for d in sample["deals"])) == {
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    }
     assert set(Counter(c["status"] for c in sample["contacts"])) == {"lead", "qualified", "customer"}
     no_org = [c for c in sample["contacts"] if c["organization_id"] is None]
     assert 8 <= len(no_org) <= 12
@@ -108,7 +115,9 @@ def test_the_data_follows_the_apps_rules(sample):
             assert deal["probability"] == USUAL_PROBABILITY[deal["stage"]]
         if deal["main_contact_id"] is not None:
             contact = contacts[deal["main_contact_id"]]
-            assert contact["organization_id"] == deal["organization_id"], "main contacts work at the deal's organization"
+            assert contact["organization_id"] == deal["organization_id"], (
+                "main contacts work at the deal's organization"
+            )
             if deal["stage"] == "won":
                 assert contact["status"] == "customer"
 

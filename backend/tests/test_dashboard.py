@@ -24,7 +24,9 @@ def add(engine):
         if org_id is None:
             with engine.begin() as conn:
                 org_id = conn.execute(
-                    insert(db.organizations).values(name="Acme", created_at=datetime(2025, 1, 1), updated_at=datetime(2025, 1, 1))
+                    insert(db.organizations).values(
+                        name="Acme", created_at=datetime(2025, 1, 1), updated_at=datetime(2025, 1, 1)
+                    )
                 ).inserted_primary_key[0]
         return org_id
 
@@ -97,8 +99,18 @@ def test_twelve_months_of_revenue_and_deals_won_including_this_one(client, add):
     add.deal("won", 11_000, date(2026, 11, 30))
     months = client.get("/api/dashboard").json()["months"]
     assert [m["month"] for m in months] == [
-        "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01",
-        "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01",
+        "2025-12-01",
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-01",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+        "2026-11-01",
     ]
     assert months[0] == {"month": "2025-12-01", "revenue_cents": 300_000, "deals_won": 1}
     assert months[1] == {"month": "2026-01-01", "revenue_cents": 0, "deals_won": 0}
@@ -191,7 +203,9 @@ def test_winning_a_deal_or_logging_a_follow_up_changes_the_reply(client, make):
     before = client.get("/api/dashboard").json()
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"})
     contact = make.contact()
-    make.activity(contact_id=contact["id"], description="Call back", follow_up_date=(TODAY + timedelta(days=1)).isoformat())
+    make.activity(
+        contact_id=contact["id"], description="Call back", follow_up_date=(TODAY + timedelta(days=1)).isoformat()
+    )
     after = client.get("/api/dashboard").json()
     assert after["headline"]["revenue_this_month_cents"] == before["headline"]["revenue_this_month_cents"] + 4_200_000
     assert after["headline"]["deals_won_this_month"] == before["headline"]["deals_won_this_month"] + 1

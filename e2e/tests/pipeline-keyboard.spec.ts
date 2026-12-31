@@ -27,11 +27,11 @@ test('move a card with the keyboard alone, hearing where it is at each step (PIP
   await page.keyboard.press('Space');
   await expect(liveRegion(page)).toContainText(`Dropped ${deal.name} in Qualified, position`);
 
-  await expect(column(page, 'qualified').locator(`article[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(column(page, 'qualified').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
   await expect(cardById(page, deal.id)).toBeFocused();
   await expect.poll(async () => (await api(`/deals/${deal.id}`)).stage).toBe('qualified');
   await page.reload();
-  await expect(column(page, 'qualified').locator(`article[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(column(page, 'qualified').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
 });
 
 test('move a card within its column with the keyboard, and it stays after a refresh', async ({ page }) => {
@@ -60,7 +60,7 @@ test('Escape cancels a move', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Escape');
   await expect(liveRegion(page)).toContainText(`Moving ${deal.name} was cancelled. It's back in Qualified`);
-  await expect(column(page, 'qualified').locator(`article[data-deal-id="${deal.id}"]`)).toBeVisible();
+  await expect(column(page, 'qualified').locator(`[data-deal-id="${deal.id}"]`)).toBeVisible();
   await page.waitForTimeout(300);
   expect((await api(`/deals/${deal.id}`)).stage).toBe('qualified');
 });

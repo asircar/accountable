@@ -71,8 +71,10 @@ test('deleting asks first and keeps the contacts and deals, unlinked', async ({ 
   await page.goto('/organizations?q=Northgate');
   await row(page, 'Organizations', 'Northgate Logistics').getByRole('button', { name: 'Delete Northgate Logistics' }).click();
   const confirm = page.getByRole('alertdialog');
+  // The sample data depends on the date, and on some dates Northgate has just one deal.
+  const counted = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
   await expect(confirm).toContainText(
-    `Delete Northgate Logistics? Its ${detail.contact_count} contacts will have no organization, and its ${detail.deal_count} deals will show No organization. This can't be undone.`,
+    `Delete Northgate Logistics? Its ${counted(detail.contact_count, 'contact')} will have no organization, and its ${counted(detail.deal_count, 'deal')} will show No organization. This can't be undone.`,
   );
   await expectAccessible(page, '.modal');
   await confirm.getByRole('button', { name: 'Cancel' }).click();

@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, inspect, insert, select
+from sqlalchemy import func, insert, inspect, select
 from sqlalchemy.exc import IntegrityError
 
 from backend.app import db
@@ -29,24 +29,22 @@ def test_tables_are_created_on_start(database):
 
 def test_foreign_keys_are_on(engine):
     now = datetime(2026, 11, 25, 9, 0)
-    with pytest.raises(IntegrityError):
-        with engine.begin() as conn:
-            conn.execute(
-                insert(db.contacts).values(
-                    name="Nobody", status="lead", organization_id=999, created_at=now, updated_at=now
-                )
+    with pytest.raises(IntegrityError), engine.begin() as conn:
+        conn.execute(
+            insert(db.contacts).values(
+                name="Nobody", status="lead", organization_id=999, created_at=now, updated_at=now
             )
+        )
 
 
 def test_an_activity_needs_exactly_one_of_contact_and_deal(engine):
     now = datetime(2026, 11, 25, 9, 0)
-    with pytest.raises(IntegrityError):
-        with engine.begin() as conn:
-            conn.execute(
-                insert(db.activities).values(
-                    kind="note", description="Orphan", occurred_at=now, created_at=now, updated_at=now
-                )
+    with pytest.raises(IntegrityError), engine.begin() as conn:
+        conn.execute(
+            insert(db.activities).values(
+                kind="note", description="Orphan", occurred_at=now, created_at=now, updated_at=now
             )
+        )
 
 
 def test_a_new_database_gets_the_sample_data(database):
@@ -55,8 +53,8 @@ def test_a_new_database_gets_the_sample_data(database):
     with TestClient(app):
         pass
     with db.get_engine().connect() as conn:
-        assert conn.scalar(select(func.count()).select_from(db.organizations)) > 0
-        assert conn.scalar(select(func.count()).select_from(db.deals)) > 0
+        assert conn.execute(select(func.count()).select_from(db.organizations)).scalar_one() > 0
+        assert conn.execute(select(func.count()).select_from(db.deals)).scalar_one() > 0
 
 
 def test_an_existing_database_is_left_as_it_is(engine):

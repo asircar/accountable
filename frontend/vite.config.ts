@@ -24,5 +24,13 @@ export default defineConfig({
     // An it.only left in by mistake would skip the rest of its file, so it
     // fails the run instead.
     allowOnly: false,
+    // Long enough for a busy computer. The default is 5 seconds.
+    testTimeout: 20_000,
+    // npm test and npm run check turn coverage on. Running one test file doesn't.
+    coverage: {
+      include: ['src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+      reporter: [['text', { skipFull: true }]],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

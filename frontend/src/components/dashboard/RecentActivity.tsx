@@ -44,7 +44,10 @@ export function RecentActivity({ data }: { data: Dashboard }) {
                   {formatTime(entry.occurred_at)}
                 </time>
                 <span className="act-icon" aria-hidden="true">
-                  <Icon name={entry.kind === 'stage_change' ? 'stage' : (entry.kind as 'note' | 'call' | 'email')} size={15} />
+                  <Icon
+                    name={entry.kind === 'stage_change' ? 'stage' : (entry.kind as 'note' | 'call' | 'email')}
+                    size={15}
+                  />
                 </span>
                 <div>
                   <div className="act-title">
